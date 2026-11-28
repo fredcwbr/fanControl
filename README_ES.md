@@ -111,8 +111,13 @@ Todos los componentes son **100% Through-Hole (THT / DIP)**:
 
 ## Custom Stripboard Rev 1.1 / 1.1a — Arquitectura Modular y Especificaciones
 
-> **Manual de Ingeniería Completo:**  
-> 🇪🇸 **Español:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md) | 🇺🇸 **US-English:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇧🇷 **Português:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md)
+> [!NOTE]
+> **Migración a Repositorio Propio Dedicado:**  
+> Los proyectos de matrices stripboard (Rev 1.0, Rev 1.1, Rev 1.1a, generadores paramétricos de layout, especificaciones de manufactura, planillas de costos y plantillas de perforación 1:1) fueron desagrupados a un repositorio propio exclusivo en [**`~/C/stripboards`**](file:///home/fred/C/stripboards) manteniendo todo el histórico de commits (migración integral).
+> Para el repositorio autónomo de diseño de stripboards, consulte: [**`../stripboards`**](file:///home/fred/C/stripboards).
+>
+> **Documentación Técnica en el repositorio `stripboards`:**  
+> 🇪🇸 **Español:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md) | 🇺🇸 **US-English:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇧🇷 **Português:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md)
 
 La **Custom Stripboard Rev 1.1** y sub-revisión **Rev 1.1a** es una plataforma modular de prototipado en formato Eurocard/Vector diseñada con **Lepton-EDA** y **`pcb-rnd`**. Dispone de rieles triples de alimentación (+12V, +5V, GND), dos entradas jack DC, **doble regulador lineal LM317** (TI Datasheet), **dos módulos step-down LM2596 verticales**, **bloque de terminales KRE de 10 vías con matriz pass-thru**, **área scratch-pad con 56 pads y microtrazas raspables de 3 mil**, y conector de borde de 44 pines estrictamente en la cara inferior.
 

@@ -270,8 +270,13 @@ The entire fan controller circuit has been formalized in native **Lepton-EDA (`l
 
 ## Custom Stripboard Rev 1.1 / 1.1a — Modular Architecture & Specifications
 
-> **Multilingual Engineering Documentation:**  
-> 🇺🇸 **US-English:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇧🇷 **Português:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md) | 🇪🇸 **Español:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md)
+> [!NOTE]
+> **Dedicated Repository Migration:**  
+> The general-purpose custom stripboard prototyping platform (Revisions 1.0, 1.1, and 1.1a, parametric generators, manufacturing fabrication files, cost analysis, and 1:1 printable drill/cut sheets) has been decoupled into its own dedicated standalone repository at [**`~/C/stripboards`**](file:///home/fred/C/stripboards) with complete historical commit continuity.
+> For the full standalone stripboard design repository, see: [**`../stripboards`**](file:///home/fred/C/stripboards).
+>
+> **Multilingual Engineering Documentation in `stripboards` repo:**  
+> 🇺🇸 **US-English:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇧🇷 **Português:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md) | 🇪🇸 **Español:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md)
 
 The evolution of the cooling control and prototyping project gave rise to **Custom Stripboard Rev 1.1** and its sub-revision **Rev 1.1a**, an expanded modular prototyping platform in standard Eurocard/Vector plugboard format developed using the **Lepton-EDA** and **`pcb-rnd`** toolchain. The board integrates triple power rails (+12V, +5V, GND), two independent DC barrel power jacks positioned at the outer top edges, a **dual LM317 linear regulator circuit** (Texas Instruments datasheet) in the center top span, **two upright LM2596 step-down buck converter modules** on the left margin, a **10-way 5.08mm screw terminal block (KRE) with a 3-point pass-thru matrix** on the right margin, a **scratch-pad rapid prototyping area with 56 pads and 3 mil knife-scratchable microtraces**, a central prototyping matrix with sandwich interconnect headers, and direct termination into an industrial standard 44-pin card-edge connector ($100\text{ mil}$ / $2.54\text{ mm}$ pitch), strictly single-sided on the bottom solder layer.
 

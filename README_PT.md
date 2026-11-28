@@ -139,8 +139,13 @@ Todos os componentes são **100% Through-Hole (THT / DIP)**:
 
 ## Custom Stripboard Rev 1.1 / 1.1a — Arquitetura Modular & Especificações
 
-> **Manual de Engenharia Completo:**  
-> 🇧🇷 **Português:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md) | 🇺🇸 **US-English:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇪🇸 **Español:** [CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md](file:///home/fred/C/fanControl/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md)
+> [!NOTE]
+> **Migração para Repositório Próprio Dedicado:**  
+> Os projetos das matrizes stripboard (Revisões 1.0, 1.1 e 1.1a, geradores paramétricos de layout, especificações de manufatura, planilhas de custo e gabaritos de corte/furação 1:1) foram desmembrados para um repositório exclusivo em [**`~/C/stripboards`**](file:///home/fred/C/stripboards) mantendo todo o histórico de commits (migração integral).
+> Para o projeto autônomo das placas stripboard, acesse: [**`../stripboards`**](file:///home/fred/C/stripboards).
+>
+> **Documentação de Engenharia no repositório `stripboards`:**  
+> 🇧🇷 **Português:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md) | 🇺🇸 **US-English:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇪🇸 **Español:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md)
 
 A evolução do projeto de controle de arrefecimento originou a **Custom Stripboard Rev 1.1** e sua sub-revisão **Rev 1.1a**, uma plataforma modular expandida de prototipagem no formato Eurocard/Vector desenvolvida com **Lepton-EDA** e **`pcb-rnd`**. A placa incorpora barramentos triplos de alimentação (+12V, +5V, GND), duas entradas DC barrel jack afastadas, **duplo regulador linear LM317** (TI Datasheet), **dois módulos step-down LM2596 verticais** na margem esquerda, um **borne terminal KRE 10 vias 5.08mm com 3 pass-thrus por pino**, uma **área de prototipagem rápida scratch-pad com 56 ilhas e microtrilhas raspáveis de 3 mil**, matriz central de prototipagem e conector de borda industrial de 44 pinos (passo de 2.54 mm), estritamente de face única na camada inferior.
 
@@ -150,13 +155,11 @@ A evolução do projeto de controle de arrefecimento originou a **Custom Stripbo
 
 ---
 
-## Gabaritos de Impressão em Escala 1:1
+## Guia de Montagem e Gabarito de Furação
 
-O diretório [`docs/templates/`](docs/templates/) disponibiliza gabaritos calibrados em escala 1:1 para corte e conferência:
-- **[`stripboard_1to1_printout.pdf`](docs/templates/stripboard_1to1_printout.pdf)**: Folha mestra A4 para impressão sem redimensionamento.
-- **[`board_ruler_indicator.png`](docs/templates/board_ruler_indicator.png)**: Régua física e indicador de coordenadas.
-- **[`board_cuts_top_view.png`](docs/templates/board_cuts_top_view.png)**: Guia de cortes com os 7 pontos destacados em vermelho.
-- **[`board_cuts_bottom_drill_view.png`](docs/templates/board_cuts_bottom_drill_view.png)**: Guia espelhado para furação no lado do cobre.
+O diretório [`docs/templates/`](docs/templates/) disponibiliza o manual de montagem e diagramas do controlador de ventiladores:
+- **[`stripboard_rev1.0_4pin_assembly_guide.pdf`](docs/templates/stripboard_rev1.0_4pin_assembly_guide.pdf)**: Guia completo em 4 páginas com lista de cortes, jumpers, pinagem e checklist de verificação para montagem em Stripboard Rev 1.0 (Akasa DFC9225120).
+- Os gabaritos genéricos de corte e conferência em escala 1:1 das stripboards encontram-se disponíveis no repositório dedicado [`../stripboards`](file:///home/fred/C/stripboards).
 
 ---
 
@@ -168,19 +171,21 @@ fanControl/
 ├── README.md                         # Documentação principal em Inglês-EUA
 ├── README_PT.md                      # Documentação completa em Português
 ├── README_ES.md                      # Documentação completa em Espanhol
-├── lepton/                           # Esquemas e layout PCB Lepton-EDA / pcb-rnd
-│   ├── layout_stripboards.py         # Sintetizador paramétrico das placas
-│   ├── rev1.0/                       # Placa 33x72mm original
-│   ├── rev1.1/                       # Stripboard modular com conector de borda
-│   └── rev1.1a/                      # Sub-revisão 1.1a com 32 linhas contínuas
-├── firmware/                         # Firmware AVR C puro para ATmega328P
+├── lepton/                           # Esquemas e projetos Lepton-EDA do Fan Controller
+│   ├── build_4pin_schematic.py       # Gerador do esquema 4 pinos (PWM nativo 25 kHz)
+│   ├── build_sziklai_schematic.py    # Gerador do esquema 3 pinos (driver Sziklai)
+│   ├── fancontrol_4pin.sch           # Esquema mestre 4 pinos (Akasa DFC9225120)
+│   ├── fancontrol_sziklai.sch        # Esquema mestre 3 pinos (Sziklai CFP)
+│   └── symbols/                      # Símbolos esquemáticos locais
+├── firmware/                         # Firmware AVR C puro para ATmega328P (8 MHz / 38400 baud)
 ├── daemon/                           # Daemon Linux C e utilitário CLI
+├── dashboard/                        # Interface TUI ncurses para monitoramento e controle
 ├── kernel/                           # Módulo de kernel hwmon opcional
-└── docs/                             # Manuais de engenharia multilíngues
-    ├── CUSTOM_STRIPBOARD_REV1.1_SPEC.md    # Especificação (Inglês padrão)
-    ├── CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md # Especificação (Inglês)
-    ├── CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md # Especificação (Português)
-    └── CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md # Especificação (Espanhol)
+└── docs/                             # Manuais de engenharia, esquemas e guias de montagem
+    ├── STRIPBOARD_LAYOUT.md          # Mapeamento do circuito sobre a matriz
+    ├── fancontrol_4pin_schematic.png # Render 300 DPI do esquema 4 pinos
+    ├── fancontrol_sziklai_schematic.png # Render 300 DPI do esquema Sziklai
+    └── templates/                    # Guias de montagem em PDF e renders PNG
 ```
 
 ---
