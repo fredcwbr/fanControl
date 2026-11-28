@@ -118,7 +118,7 @@ static void process_command(char *cmd) {
 int main(void) {
     // Initialize hardware peripherals
     timer0_tick_init();
-    uart_init(115200);
+    uart_init(38400);
     pwm_init(PWM_MODE_4PIN_25KHZ);
     tach_init();
 

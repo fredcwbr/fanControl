@@ -1,6 +1,6 @@
 MCU ?= atmega328p
 F_CPU ?= 8000000UL
-BAUD ?= 115200
+BAUD ?= 38400
 PORT ?= /dev/ttyUSB0
 PROGRAMMER ?= arduino
 

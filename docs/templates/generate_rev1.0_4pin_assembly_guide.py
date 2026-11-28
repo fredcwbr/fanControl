@@ -792,7 +792,7 @@ def build_page_4(c):
             ("[ ]", "Encaixe do ATmega328P-PU gravado com o firmware compilado (`PWM_MODE_4PIN_25KHZ`)."),
             ("[ ]", "Encaixe do módulo HW-597B na barra fêmea da linha 27."),
             ("[ ]", "Conexão USB com o PC Linux: Executar `ls -l /dev/ttyUSB0` e `dmesg | tail` para confirmar detecção pelo kernel."),
-            ("[ ]", "Comando de Teste Serial: Enviar comando `STATUS` a 115200 baud via terminal serial ou script Python."),
+            ("[ ]", "Comando de Teste Serial: Enviar comando `STATUS` a 38400 baud via terminal serial ou script Python."),
             ("[ ]", "Conexão dos Coolers Akasa DFC9225120: Ligar os 4 coolers e testar rampas de PWM (`SETALL 50`, `SETALL 150`, `SETALL 255`)."),
             ("[ ]", "Conferência do Tacômetro: Verificar que cada ventoinha reporta leituras reais de RPM estáveis e sem oscilações.")
         ])

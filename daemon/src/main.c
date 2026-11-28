@@ -23,7 +23,7 @@ static void print_usage(const char *prog) {
     printf("Usage: %s [OPTIONS]\n\n", prog);
     printf("Options:\n");
     printf("  -p, --port <device>     Serial port (default: /dev/ttyUSB0 or /dev/fancontrol)\n");
-    printf("  -b, --baud <rate>       Baud rate (default: 115200)\n");
+    printf("  -b, --baud <rate>       Baud rate (default: 38400)\n");
     printf("  -s, --sensor <path>     Primary hwmon temp path (CPU)\n");
     printf("  -g, --gpu-sensor <path> Secondary hwmon temp path (GPU)\n");
     printf("  -i, --interval <sec>    Poll interval in seconds (default: 1)\n");
@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
         port = "/dev/ttyUSB0";
     }
 
-    int baud = 115200;
+    int baud = 38400;
     const char *sensor_cpu = "/sys/class/hwmon/hwmon1/temp1_input";
     const char *sensor_gpu = "/sys/class/hwmon/hwmon2/temp1_input";
     int interval_sec = 1;

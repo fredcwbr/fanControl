@@ -17,7 +17,7 @@ static speed_t get_baud_constant(int baud) {
         case 38400:  return B38400;
         case 57600:  return B57600;
         case 115200: return B115200;
-        default:     return B115200;
+        default:     return B38400;
     }
 }
 
