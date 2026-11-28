@@ -73,7 +73,7 @@ def draw_header_footer(c, page_num, total_pages, title, subtitle):
     c.line(20 * mm, 14 * mm, 190 * mm, 14 * mm)
     c.setFont("Helvetica", 7.5)
     c.setFillColor(colors.HexColor("#757575"))
-    c.drawString(20 * mm, 10 * mm, "Plataforma Stripboard Rev 1.0 (27 Linhas x 12 Colunas) • ATmega328P-PU Standalone @ 16 MHz")
+    c.drawString(20 * mm, 10 * mm, "Plataforma Stripboard Rev 1.0 (27 Linhas x 12 Colunas) • ATmega328P-PU Standalone @ 8 MHz (RC Interno)")
     c.drawRightString(190 * mm, 10 * mm, f"Página {page_num} de {total_pages}")
     c.restoreState()
 
@@ -576,13 +576,13 @@ def build_page_2(c):
     # Details Box: Componentes Auxiliares
     c.setFont("Helvetica-Bold", 8.5)
     c.setFillColor(colors.HexColor("#1b5e20"))
-    c.drawString(lx + 4 * mm, sy, "CIRCUITO DO ATMEGA328P")
+    c.drawString(lx + 4 * mm, sy, "CIRCUITO DO ATMEGA328P (8 MHz RC)")
     sy -= 4 * mm
     c.setFont("Helvetica", 7)
     c.setFillColor(colors.HexColor("#333333"))
     aux_desc = [
-        "• Y1 (Cristal 16 MHz): Entre R12 e R13",
-        "• C_X1, C_X2 (22 pF): R12 -> GND, R13 -> GND",
+        "• Oscilador: RC Interno 8 MHz (sem cristal/caps)",
+        "• Pinos 9 e 10 (R12/R13 C05): Livres / NC",
         "• R_RST (10 kΩ): R04 (Pino 1) ao +5V",
         "• C_DEC (100 nF): Entre VCC (R10) e GND",
         "• Pinos de Terra: R11C05 e R10C08 ao GND",
@@ -716,8 +716,8 @@ def build_page_3(c):
         ("R09", "Pin 6", "PD4 (PCINT20)", "Jumper WJ04 (FAN2 TACH)", "Pin 23", "PC0 (ADC0)", "Livre"),
         ("R10", "Pin 7", "VCC (+5V)", "Alimentação +5V Lógica", "Pin 22", "GND (0V)", "Jumper WJ14 ao GND"),
         ("R11", "Pin 8", "GND (0V)", "Jumper WJ13 ao GND", "Pin 21", "AREF", "Capacitor 100nF ao GND"),
-        ("R12", "Pin 9", "PB6 (XTAL1)", "Cristal 16MHz + 22pF", "Pin 20", "AVCC (+5V)", "Alimentação +5V Analógica"),
-        ("R13", "Pin 10", "PB7 (XTAL2)", "Cristal 16MHz + 22pF", "Pin 19", "PB5 (SCK)", "Livre / ISP SCK"),
+        ("R12", "Pin 9", "PB6 (XTAL1)", "Livre / NC (Oscilador 8MHz Interno)", "Pin 20", "AVCC (+5V)", "Alimentação +5V Analógica"),
+        ("R13", "Pin 10", "PB7 (XTAL2)", "Livre / NC (Oscilador 8MHz Interno)", "Pin 19", "PB5 (SCK)", "Livre / ISP SCK"),
         ("R14", "Pin 11", "PD5 (PCINT21)", "Jumper WJ06 (FAN3 TACH)", "Pin 18", "PB4 (MISO)", "Livre / ISP MISO"),
         ("R15", "Pin 12", "PD6 (PCINT22)", "Jumper WJ08 (FAN4 TACH)", "Pin 17", "PB3 (OC2A)", "Jumper WJ05 (FAN3 PWM)"),
         ("R16", "Pin 13", "PD7", "Livre", "Pin 16", "PB2 (OC1B)", "Jumper WJ03 (FAN2 PWM)"),
@@ -774,8 +774,9 @@ def build_page_4(c):
             ("[ ]", "Barra Fêmea SIP-6 para HW-597B: Soldar na Linha 27 (Colunas C01 a C06)."),
             ("[ ]", "Conectores Macho dos Coolers: Soldar 4x barras macho KK 254 (4 vias) em C02, C05, C08 e C11 (linhas 20 a 23).")
         ]),
-        ("FASE 4: COMPONENTES PASSIVOS E OSCILADOR", colors.HexColor("#1b5e20"), [
-            ("[ ]", "Oscilador a Cristal: Soldar cristal de 16.000 MHz entre R12 e R13, com capacitores de 22 pF de cada pino para a Coluna 6 (GND)."),
+        ("FASE 4: COMPONENTES PASSIVOS E OSCILADOR INTERNO", colors.HexColor("#1b5e20"), [
+            ("[ ]", "Oscilador RC Interno de 8 MHz: Zero cristal e zero capacitores! Pinos 9 e 10 (R12/R13) ficam livres (NC)."),
+            ("[ ]", "Gravação dos Fuses AVR: Configurar lfuse=0xE2 (8MHz RC, sem CKDIV8), hfuse=0xD9, efuse=0xFD (`make fuses`)."),
             ("[ ]", "Resistor de Reset: Soldar resistor de 10 kΩ entre R04 (Pino 1 /RESET) e a linha de +5V."),
             ("[ ]", "Capacitor de Desacoplamento: Soldar capacitor cerâmico de 100 nF próximo ao pino 7 (VCC) e pino 8 (GND).")
         ]),

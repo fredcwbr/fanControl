@@ -17,7 +17,7 @@ def build_schematic(out_path):
         "T 19200 1000 12 14 1 1 0 0 1",
         "title=4-CHANNEL 4-PIN PWM FAN CONTROLLER",
         "T 19600 700 9 10 1 1 0 0 1",
-        "author=Frederico C Wilhelms (Rev 1.2 - Akasa PWM)",
+        "author=Frederico C Wilhelms (Rev 1.2 - 8MHz RC Interno)",
         "T 23500 450 8 8 1 1 0 0 1",
         "date=November 2026",
         "}",

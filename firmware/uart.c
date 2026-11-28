@@ -3,7 +3,7 @@
 #include <avr/interrupt.h>
 
 #ifndef F_CPU
-#define F_CPU 16000000UL
+#define F_CPU 8000000UL
 #endif
 
 #define RX_BUFFER_SIZE 64
@@ -21,7 +21,9 @@ ISR(USART_RX_vect) {
 }
 
 void uart_init(uint32_t baud_rate) {
-    uint16_t ubrr = (F_CPU / (16UL * baud_rate)) - 1;
+    // Enable 2x transmission speed (U2X0) for lower baud rate error at 8 MHz
+    UCSR0A |= (1 << U2X0);
+    uint16_t ubrr = (uint16_t)(((F_CPU) + 4UL * baud_rate) / (8UL * baud_rate) - 1);
     UBRR0H = (uint8_t)(ubrr >> 8);
     UBRR0L = (uint8_t)(ubrr);
 

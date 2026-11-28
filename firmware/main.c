@@ -18,13 +18,13 @@ static uint32_t g_timeout_ms = DEFAULT_TIMEOUT_MS;
 static uint8_t g_failsafe_pwm = DEFAULT_FAILSAFE_PWM;
 static bool g_failsafe_active = false;
 
-// Timer 0 for 1ms system tick
+// Timer 0 for 1ms system tick (F_CPU = 8 MHz)
 static void timer0_tick_init(void) {
     // CTC Mode (WGM01 = 1)
     TCCR0A = (1 << WGM01);
-    // Prescaler 64: 16MHz / 64 = 250 kHz -> 250 ticks = 1 ms
+    // Prescaler 64: 8MHz / 64 = 125 kHz -> 125 ticks = 1 ms
     TCCR0B = (1 << CS01) | (1 << CS00);
-    OCR0A = 249;
+    OCR0A = 124;
     TIMSK0 |= (1 << OCIE0A);
 }
 

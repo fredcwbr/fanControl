@@ -16,14 +16,14 @@ void pwm_init(pwm_mode_t mode) {
     DDRD |= (1 << DDD3);
 
     if (mode == PWM_MODE_4PIN_25KHZ) {
-        // Timer 1: Phase Correct PWM with ICR1 as TOP = 320 -> 25 kHz at 16MHz
+        // Timer 1: Phase Correct PWM with ICR1 as TOP = 160 -> 25 kHz at 8 MHz
         TCCR1A = (1 << COM1A1) | (1 << COM1B1) | (1 << WGM11);
         TCCR1B = (1 << WGM13) | (1 << CS10);
-        ICR1 = 320;
+        ICR1 = 160;
 
-        // Timer 2: Phase Correct PWM, Prescaler 8
+        // Timer 2: Phase Correct PWM, Prescaler 1 -> ~15.7 kHz at 8 MHz
         TCCR2A = (1 << COM2A1) | (1 << COM2B1) | (1 << WGM20);
-        TCCR2B = (1 << CS21);
+        TCCR2B = (1 << CS20);
     } else {
         // 3-Pin Low-Side ULN Mode:
         // Timer 1: Fast PWM 8-bit (TOP = 255), Prescaler 1024 -> ~61 Hz
@@ -40,7 +40,7 @@ void pwm_init(pwm_mode_t mode) {
 
 static void apply_hardware_pwm(uint8_t channel, uint8_t duty) {
     if (g_mode == PWM_MODE_4PIN_25KHZ) {
-        uint16_t timer1_val = (uint16_t)(((uint32_t)duty * 320) / 255);
+        uint16_t timer1_val = (uint16_t)(((uint32_t)duty * 160) / 255);
         switch (channel) {
             case 1: OCR2B = duty; break;       // PD3 (Pin 5 / OC2B)  -> FAN 1 PWM
             case 2: OCR1B = timer1_val; break; // PB2 (Pin 16 / OC1B) -> FAN 2 PWM

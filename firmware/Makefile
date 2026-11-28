@@ -1,5 +1,5 @@
 MCU ?= atmega328p
-F_CPU ?= 16000000UL
+F_CPU ?= 8000000UL
 BAUD ?= 115200
 PORT ?= /dev/ttyUSB0
 PROGRAMMER ?= arduino
@@ -15,7 +15,7 @@ SRCS = main.c uart.c pwm.c tach.c
 OBJS = $(SRCS:.c=.o)
 TARGET = fancontroller
 
-.PHONY: all clean flash size
+.PHONY: all clean flash size fuses
 
 all: $(TARGET).hex size
 
@@ -36,3 +36,10 @@ clean:
 
 flash: $(TARGET).hex
 	$(AVRDUDE) -c $(PROGRAMMER) -p $(MCU) -P $(PORT) -b $(BAUD) -U flash:w:$<:i
+
+# Fuse configuration for Internal 8 MHz RC Oscillator:
+# Low Fuse 0xE2: Internal RC 8MHz, 6CK + 14CK + 65ms startup (no CKDIV8)
+# High Fuse 0xD9: SPI enabled, 2KB Bootloader size (or 0xDF for no bootloader)
+# Extended Fuse 0xFD: Brown-out detection at 2.7V
+fuses:
+	$(AVRDUDE) -c $(PROGRAMMER) -p $(MCU) -P $(PORT) -U lfuse:w:0xe2:m -U hfuse:w:0xd9:m -U efuse:w:0xfd:m
