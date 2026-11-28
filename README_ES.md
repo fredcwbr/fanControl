@@ -113,8 +113,8 @@ Todos los componentes son **100% Through-Hole (THT / DIP)**:
 
 > [!NOTE]
 > **Migración a Repositorio Propio Dedicado:**  
-> Los proyectos de matrices stripboard (Rev 1.0, Rev 1.1, Rev 1.1a, generadores paramétricos de layout, especificaciones de manufactura, planillas de costos y plantillas de perforación 1:1) fueron desagrupados a un repositorio propio exclusivo en [**`~/C/stripboards`**](file:///home/fred/C/stripboards) manteniendo todo el histórico de commits (migración integral).
-> Para el repositorio autónomo de diseño de stripboards, consulte: [**`../stripboards`**](file:///home/fred/C/stripboards).
+> Los proyectos de matrices stripboard (Rev 1.0, Rev 1.1, Rev 1.1a, generadores paramétricos de layout, especificaciones de manufactura, planillas de costos y plantillas de perforación 1:1) fueron desagrupados a un repositorio propio exclusivo en [**`~/C/stripboards`**](file:///home/fred/C/stripboards) (GitHub: [**`fredcwbr/stripboards`**](https://github.com/fredcwbr/stripboards)) manteniendo todo el histórico de commits (migración integral).
+> Para el repositorio autónomo de diseño de stripboards, consulte: [**`../stripboards`**](file:///home/fred/C/stripboards) o visite en GitHub: [**https://github.com/fredcwbr/stripboards**](https://github.com/fredcwbr/stripboards).
 >
 > **Documentación Técnica en el repositorio `stripboards`:**  
 > 🇪🇸 **Español:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md) | 🇺🇸 **US-English:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇧🇷 **Português:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md)

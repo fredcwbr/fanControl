@@ -272,8 +272,8 @@ The entire fan controller circuit has been formalized in native **Lepton-EDA (`l
 
 > [!NOTE]
 > **Dedicated Repository Migration:**  
-> The general-purpose custom stripboard prototyping platform (Revisions 1.0, 1.1, and 1.1a, parametric generators, manufacturing fabrication files, cost analysis, and 1:1 printable drill/cut sheets) has been decoupled into its own dedicated standalone repository at [**`~/C/stripboards`**](file:///home/fred/C/stripboards) with complete historical commit continuity.
-> For the full standalone stripboard design repository, see: [**`../stripboards`**](file:///home/fred/C/stripboards).
+> The general-purpose custom stripboard prototyping platform (Revisions 1.0, 1.1, and 1.1a, parametric generators, manufacturing fabrication files, cost analysis, and 1:1 printable drill/cut sheets) has been decoupled into its own dedicated standalone repository at [**`~/C/stripboards`**](file:///home/fred/C/stripboards) (GitHub: [**`fredcwbr/stripboards`**](https://github.com/fredcwbr/stripboards)) with complete historical commit continuity.
+> For the full standalone stripboard design repository, see: [**`../stripboards`**](file:///home/fred/C/stripboards) or visit [**https://github.com/fredcwbr/stripboards**](https://github.com/fredcwbr/stripboards).
 >
 > **Multilingual Engineering Documentation in `stripboards` repo:**  
 > 🇺🇸 **US-English:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_EN.md) | 🇧🇷 **Português:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_PT.md) | 🇪🇸 **Español:** [`CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md`](file:///home/fred/C/stripboards/docs/CUSTOM_STRIPBOARD_REV1.1_SPEC_ES.md)
