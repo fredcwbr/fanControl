@@ -1,0 +1,9 @@
+(component-library "." "local")
+(component-library "../symbols" "symbols")
+(component-library "../common" "common")
+(component-library-search "." )
+(component-library-search "../symbols" )
+(component-library-search "../common" )
+
+(source-library ".")
+(source-library "..")

@@ -1,6 +1,9 @@
-.PHONY: all 4pin sziklai clean
+.PHONY: all 4pin sziklai rev1.2 clean
 
-all: 4pin sziklai
+all: 4pin sziklai rev1.2
+
+rev1.2:
+	$(MAKE) -C rev1.2_isa
 
 4pin:
 	python3 build_4pin_schematic.py

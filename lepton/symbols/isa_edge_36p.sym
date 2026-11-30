@@ -1,0 +1,406 @@
+v 20220529 2
+T 300 5300 8 10 1 1 0 0 1
+refdes=J?
+T 300 5150 5 10 0 0 0 0 1
+device=ISA_EDGE_36P
+T 300 5000 5 10 0 0 0 0 1
+footprint=ISA_36P
+T 300 4850 9 10 1 0 0 0 1
+ISA 16-BIT EXTENSION (36-PIN)
+B 300 0 2200 5000 3 0 0 0 -1 -1
+P 0 4750 300 4750 1 0 0
+{
+T 100 4800 5 8 1 1 0 0 1
+pinnumber=D1
+T 100 4700 5 8 0 1 0 2 1
+pinseq=D1
+T 350 4720 9 8 1 0 0 0 1
+pinlabel=/MEMCS16
+T 100 4650 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 4500 300 4500 1 0 0
+{
+T 100 4550 5 8 1 1 0 0 1
+pinnumber=D2
+T 100 4450 5 8 0 1 0 2 1
+pinseq=D2
+T 350 4470 9 8 1 0 0 0 1
+pinlabel=/IOCS16
+T 100 4400 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 4250 300 4250 1 0 0
+{
+T 100 4300 5 8 1 1 0 0 1
+pinnumber=D3
+T 100 4200 5 8 0 1 0 2 1
+pinseq=D3
+T 350 4220 9 8 1 0 0 0 1
+pinlabel=IRQ10
+T 100 4150 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 4000 300 4000 1 0 0
+{
+T 100 4050 5 8 1 1 0 0 1
+pinnumber=D4
+T 100 3950 5 8 0 1 0 2 1
+pinseq=D4
+T 350 3970 9 8 1 0 0 0 1
+pinlabel=IRQ11
+T 100 3900 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 3750 300 3750 1 0 0
+{
+T 100 3800 5 8 1 1 0 0 1
+pinnumber=D5
+T 100 3700 5 8 0 1 0 2 1
+pinseq=D5
+T 350 3720 9 8 1 0 0 0 1
+pinlabel=IRQ12
+T 100 3650 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 3500 300 3500 1 0 0
+{
+T 100 3550 5 8 1 1 0 0 1
+pinnumber=D6
+T 100 3450 5 8 0 1 0 2 1
+pinseq=D6
+T 350 3470 9 8 1 0 0 0 1
+pinlabel=IRQ15
+T 100 3400 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 3250 300 3250 1 0 0
+{
+T 100 3300 5 8 1 1 0 0 1
+pinnumber=D7
+T 100 3200 5 8 0 1 0 2 1
+pinseq=D7
+T 350 3220 9 8 1 0 0 0 1
+pinlabel=IRQ14
+T 100 3150 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 3000 300 3000 1 0 0
+{
+T 100 3050 5 8 1 1 0 0 1
+pinnumber=D8
+T 100 2950 5 8 0 1 0 2 1
+pinseq=D8
+T 350 2970 9 8 1 0 0 0 1
+pinlabel=/DACK0
+T 100 2900 5 8 0 1 0 2 1
+pintype=out
+}
+P 0 2750 300 2750 1 0 0
+{
+T 100 2800 5 8 1 1 0 0 1
+pinnumber=D9
+T 100 2700 5 8 0 1 0 2 1
+pinseq=D9
+T 350 2720 9 8 1 0 0 0 1
+pinlabel=DRQ0
+T 100 2650 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 2500 300 2500 1 0 0
+{
+T 100 2550 5 8 1 1 0 0 1
+pinnumber=D10
+T 100 2450 5 8 0 1 0 2 1
+pinseq=D10
+T 350 2470 9 8 1 0 0 0 1
+pinlabel=/DACK5
+T 100 2400 5 8 0 1 0 2 1
+pintype=out
+}
+P 0 2250 300 2250 1 0 0
+{
+T 100 2300 5 8 1 1 0 0 1
+pinnumber=D11
+T 100 2200 5 8 0 1 0 2 1
+pinseq=D11
+T 350 2220 9 8 1 0 0 0 1
+pinlabel=DRQ5
+T 100 2150 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 2000 300 2000 1 0 0
+{
+T 100 2050 5 8 1 1 0 0 1
+pinnumber=D12
+T 100 1950 5 8 0 1 0 2 1
+pinseq=D12
+T 350 1970 9 8 1 0 0 0 1
+pinlabel=/DACK6
+T 100 1900 5 8 0 1 0 2 1
+pintype=out
+}
+P 0 1750 300 1750 1 0 0
+{
+T 100 1800 5 8 1 1 0 0 1
+pinnumber=D13
+T 100 1700 5 8 0 1 0 2 1
+pinseq=D13
+T 350 1720 9 8 1 0 0 0 1
+pinlabel=DRQ6
+T 100 1650 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 1500 300 1500 1 0 0
+{
+T 100 1550 5 8 1 1 0 0 1
+pinnumber=D14
+T 100 1450 5 8 0 1 0 2 1
+pinseq=D14
+T 350 1470 9 8 1 0 0 0 1
+pinlabel=/DACK7
+T 100 1400 5 8 0 1 0 2 1
+pintype=out
+}
+P 0 1250 300 1250 1 0 0
+{
+T 100 1300 5 8 1 1 0 0 1
+pinnumber=D15
+T 100 1200 5 8 0 1 0 2 1
+pinseq=D15
+T 350 1220 9 8 1 0 0 0 1
+pinlabel=DRQ7
+T 100 1150 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 1000 300 1000 1 0 0
+{
+T 100 1050 5 8 1 1 0 0 1
+pinnumber=D16
+T 100 950 5 8 0 1 0 2 1
+pinseq=D16
+T 350 970 9 8 1 0 0 0 1
+pinlabel=+5V
+T 100 900 5 8 0 1 0 2 1
+pintype=pwr
+}
+P 0 750 300 750 1 0 0
+{
+T 100 800 5 8 1 1 0 0 1
+pinnumber=D17
+T 100 700 5 8 0 1 0 2 1
+pinseq=D17
+T 350 720 9 8 1 0 0 0 1
+pinlabel=/MASTER
+T 100 650 5 8 0 1 0 2 1
+pintype=in
+}
+P 0 500 300 500 1 0 0
+{
+T 100 550 5 8 1 1 0 0 1
+pinnumber=D18
+T 100 450 5 8 0 1 0 2 1
+pinseq=D18
+T 350 470 9 8 1 0 0 0 1
+pinlabel=GND
+T 100 400 5 8 0 1 0 2 1
+pintype=pwr
+}
+P 2800 4750 2500 4750 1 0 0
+{
+T 2600 4800 5 8 1 1 0 0 1
+pinnumber=C1
+T 2600 4700 5 8 0 1 0 2 1
+pinseq=C1
+T 2450 4720 9 8 1 2 0 0 1
+pinlabel=/SBHE
+T 2600 4650 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 4500 2500 4500 1 0 0
+{
+T 2600 4550 5 8 1 1 0 0 1
+pinnumber=C2
+T 2600 4450 5 8 0 1 0 2 1
+pinseq=C2
+T 2450 4470 9 8 1 2 0 0 1
+pinlabel=LA23
+T 2600 4400 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 4250 2500 4250 1 0 0
+{
+T 2600 4300 5 8 1 1 0 0 1
+pinnumber=C3
+T 2600 4200 5 8 0 1 0 2 1
+pinseq=C3
+T 2450 4220 9 8 1 2 0 0 1
+pinlabel=LA22
+T 2600 4150 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 4000 2500 4000 1 0 0
+{
+T 2600 4050 5 8 1 1 0 0 1
+pinnumber=C4
+T 2600 3950 5 8 0 1 0 2 1
+pinseq=C4
+T 2450 3970 9 8 1 2 0 0 1
+pinlabel=LA21
+T 2600 3900 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 3750 2500 3750 1 0 0
+{
+T 2600 3800 5 8 1 1 0 0 1
+pinnumber=C5
+T 2600 3700 5 8 0 1 0 2 1
+pinseq=C5
+T 2450 3720 9 8 1 2 0 0 1
+pinlabel=LA20
+T 2600 3650 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 3500 2500 3500 1 0 0
+{
+T 2600 3550 5 8 1 1 0 0 1
+pinnumber=C6
+T 2600 3450 5 8 0 1 0 2 1
+pinseq=C6
+T 2450 3470 9 8 1 2 0 0 1
+pinlabel=LA19
+T 2600 3400 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 3250 2500 3250 1 0 0
+{
+T 2600 3300 5 8 1 1 0 0 1
+pinnumber=C7
+T 2600 3200 5 8 0 1 0 2 1
+pinseq=C7
+T 2450 3220 9 8 1 2 0 0 1
+pinlabel=LA18
+T 2600 3150 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 3000 2500 3000 1 0 0
+{
+T 2600 3050 5 8 1 1 0 0 1
+pinnumber=C8
+T 2600 2950 5 8 0 1 0 2 1
+pinseq=C8
+T 2450 2970 9 8 1 2 0 0 1
+pinlabel=LA17
+T 2600 2900 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 2750 2500 2750 1 0 0
+{
+T 2600 2800 5 8 1 1 0 0 1
+pinnumber=C9
+T 2600 2700 5 8 0 1 0 2 1
+pinseq=C9
+T 2450 2720 9 8 1 2 0 0 1
+pinlabel=/MEMR
+T 2600 2650 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 2500 2500 2500 1 0 0
+{
+T 2600 2550 5 8 1 1 0 0 1
+pinnumber=C10
+T 2600 2450 5 8 0 1 0 2 1
+pinseq=C10
+T 2450 2470 9 8 1 2 0 0 1
+pinlabel=/MEMW
+T 2600 2400 5 8 0 1 0 2 1
+pintype=out
+}
+P 2800 2250 2500 2250 1 0 0
+{
+T 2600 2300 5 8 1 1 0 0 1
+pinnumber=C11
+T 2600 2200 5 8 0 1 0 2 1
+pinseq=C11
+T 2450 2220 9 8 1 2 0 0 1
+pinlabel=D8
+T 2600 2150 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 2000 2500 2000 1 0 0
+{
+T 2600 2050 5 8 1 1 0 0 1
+pinnumber=C12
+T 2600 1950 5 8 0 1 0 2 1
+pinseq=C12
+T 2450 1970 9 8 1 2 0 0 1
+pinlabel=D9
+T 2600 1900 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 1750 2500 1750 1 0 0
+{
+T 2600 1800 5 8 1 1 0 0 1
+pinnumber=C13
+T 2600 1700 5 8 0 1 0 2 1
+pinseq=C13
+T 2450 1720 9 8 1 2 0 0 1
+pinlabel=D10
+T 2600 1650 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 1500 2500 1500 1 0 0
+{
+T 2600 1550 5 8 1 1 0 0 1
+pinnumber=C14
+T 2600 1450 5 8 0 1 0 2 1
+pinseq=C14
+T 2450 1470 9 8 1 2 0 0 1
+pinlabel=D11
+T 2600 1400 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 1250 2500 1250 1 0 0
+{
+T 2600 1300 5 8 1 1 0 0 1
+pinnumber=C15
+T 2600 1200 5 8 0 1 0 2 1
+pinseq=C15
+T 2450 1220 9 8 1 2 0 0 1
+pinlabel=D12
+T 2600 1150 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 1000 2500 1000 1 0 0
+{
+T 2600 1050 5 8 1 1 0 0 1
+pinnumber=C16
+T 2600 950 5 8 0 1 0 2 1
+pinseq=C16
+T 2450 970 9 8 1 2 0 0 1
+pinlabel=D13
+T 2600 900 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 750 2500 750 1 0 0
+{
+T 2600 800 5 8 1 1 0 0 1
+pinnumber=C17
+T 2600 700 5 8 0 1 0 2 1
+pinseq=C17
+T 2450 720 9 8 1 2 0 0 1
+pinlabel=D14
+T 2600 650 5 8 0 1 0 2 1
+pintype=io
+}
+P 2800 500 2500 500 1 0 0
+{
+T 2600 550 5 8 1 1 0 0 1
+pinnumber=C18
+T 2600 450 5 8 0 1 0 2 1
+pinseq=C18
+T 2450 470 9 8 1 2 0 0 1
+pinlabel=D15
+T 2600 400 5 8 0 1 0 2 1
+pintype=io
+}

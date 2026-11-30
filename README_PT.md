@@ -257,6 +257,19 @@ Este projeto foi totalmente concebido, projetado, codificado, depurado e documen
 - **Sullins Connector Solutions — Card Edge Connectors:** [https://www.sullinscorp.com/](https://www.sullinscorp.com/)
 - **Vector Electronics & Technology — Eurocard Plugboards:** [https://www.vectorelect.com/](https://www.vectorelect.com/)
 
+### 3. Arquitetura do Barramento ISA e Prototipagem Retrocomputing
+- **IBM Corporation:** *Technical Reference: Options and Adapters, Volume 1* (Abril de 1984). Documento 6322509. Manual oficial da IBM definindo dimensões ($4.8'' \times 13.12''$), folga máxima ($12.7\text{ mm}$), trilhas de alimentação e o conector D-sub do **IBM PC/AT Prototype Adapter**. [Bitsavers PDF](https://bitsavers.org/pdf/ibm/pc/cards/Technical_Reference_Options_and_Adapters_Volume_1_Apr84.pdf)
+- **JDR Microdevices:** *JDR-PR10 16-Bit Prototype ISA Board User Guide* (1988–1992). Placa protótipo padrão AT 16-bit com circuito decodificador integrado (74LS688, DIP-8, 74LS138, transceptores 74LS245 e soquete PAL/GAL). [Skycraft Surplus](https://skycraftsurplus.com/products/jdr-microdevices-jdr-pr10-16-bit-prototype-isa-board.html) | [ArtisanTG](https://www.artisantg.com/TestMeasurement/68330-1/JDR-Microdevices-JDR-PR10-16-Bit-Prototype-ISA-Board)
+- **Maya Posch:** *"You Got Something On Your Processor Bus: The Joys Of Hacking ISA And PCI"* (Hackaday, 2021). Guia técnico de temporização de barramento, isolação tri-state (74LS245), injeção de wait-states (`IO_CH_RDY`) e latch de endereços (`BALE`). [Hackaday](https://hackaday.com/2021/01/06/you-got-something-on-your-processor-bus-the-joys-of-hacking-isa-and-pci/)
+- **David Choi (profdc9):** *ISACard — ATmega328P / 82C55 / ROM Multifunction ISA Expansion Card* (GitHub). Placa ISA integrando microcontrolador ATmega328P com barramento PC. [GitHub](https://github.com/profdc9/ISACard)
+- **TexElec:** *8-Bit ISA Prototype Card v1.0 & Esquema Técnico* (2018). Projeto com 74HCT688 e 74HCT245. [TexElec](https://texelec.com/product/8-bit-isa-prototype-card-v1-0-pcb/) | [Esquema PDF](https://texelec.com/wp-content/uploads/2018/04/ISA-Device-Board.pdf)
+- **Monotech PCs:** *Low-Cost 8-Bit ISA Prototype Card* (2019–2022). Placa protótipo compacta $100 \times 100\text{ mm}$ open-hardware. [GitHub](https://github.com/monotech/ISA-Prototype-Card)
+- **Andrew (Andavno):** *"ISA Bread Board v1.1"* (2022). Protoboard ISA sob licença CERN OHL v2. [Andavno](https://www.andavno.com/?p=783)
+- **Bauteile24:** *8-Bit ISA Prototyping Card – Full-Length* (Tindie). [Tindie](https://www.tindie.com/products/bauteile24/8bit-isa-prototyping-card-fulllength/)
+- **PCBWay Community:** *"Another 8 bit ISA prototyping board with bus strips"* (2021). [PCBWay](https://www.pcbway.com/project/shareproject/Another_8_bit_ISA_prototyping_board_with_bus_strips_4bc5a72b.html)
+- **Herbert R. Johnson (Herb's Stuff):** *"PC Prototype and Extender Cards: IBM PC, XT, AT Cards"*. Arquivo histórico e fotos da placa IBM AT ([proto_atibm.jpg](https://www.retrotechnology.com/herbs_stuff/proto_atibm.jpg)) e wire-wrap ([proto_wire1.jpg](https://www.retrotechnology.com/herbs_stuff/proto_wire1.jpg)). [Retrotechnology](https://www.retrotechnology.com/herbs_stuff/pc_cards.html)
+- **EEVblog Vintage Computing:** *"Old IBM compatible PC/XT/AT cards"* (Fórum EEVblog). [Discussão](https://www.eevblog.com/forum/vintage-computing/old-ibm-compatible-pcxtat-cards/75/)
+
 ---
 
 ## 10. Avaliação Detalhada de Custo de Produção (Production Cost Analysis)

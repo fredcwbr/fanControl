@@ -174,6 +174,19 @@ Este proyecto fue concebido, diseñado, codificado, depurado y documentado de ex
 - **Microchip / Atmel ATmega328P-PU:** [https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)
 - **pnjorge:** *Cooler-Fan-Controller Hardware & Firmware:* [https://github.com/pnjorge/Cooler-Fan-Controller](https://github.com/pnjorge/Cooler-Fan-Controller)
 
+### Arquitectura de Bus ISA y Prototipado Retrocomputing
+- **IBM Corporation:** *Technical Reference: Options and Adapters, Volume 1* (Abril 1984). Documento 6322509. Manual de referencia oficial de IBM que define dimensiones ($4.8'' \times 13.12''$), altura máxima de componentes ($12.7\text{ mm}$), barras de alimentación perimetrales y conector D-sub para el **IBM PC/AT Prototype Adapter**. [Bitsavers PDF](https://bitsavers.org/pdf/ibm/pc/cards/Technical_Reference_Options_and_Adapters_Volume_1_Apr84.pdf)
+- **JDR Microdevices:** *JDR-PR10 16-Bit Prototype ISA Board User Guide* (1988–1992). Tarjeta prototipo estándar AT de 16 bits con circuito decodificador integrado (74LS688, DIP-8, 74LS138, transceptores 74LS245 y zócalo PAL/GAL). [Skycraft Surplus](https://skycraftsurplus.com/products/jdr-microdevices-jdr-pr10-16-bit-prototype-isa-board.html) | [ArtisanTG](https://www.artisantg.com/TestMeasurement/68330-1/JDR-Microdevices-JDR-PR10-16-Bit-Prototype-ISA-Board)
+- **Maya Posch:** *"You Got Something On Your Processor Bus: The Joys Of Hacking ISA And PCI"* (Hackaday, 2021). Guía sobre temporización del bus, aislamiento tri-state (74LS245), inyección de estados de espera (`IO_CH_RDY`) y enclavamiento de direcciones (`BALE`). [Hackaday](https://hackaday.com/2021/01/06/you-got-something-on-your-processor-bus-the-joys-of-hacking-isa-and-pci/)
+- **David Choi (profdc9):** *ISACard — ATmega328P / 82C55 / ROM Multifunction ISA Expansion Card* (GitHub). Tarjeta ISA que conecta un microcontrolador ATmega328P con el bus de PC. [GitHub](https://github.com/profdc9/ISACard)
+- **TexElec:** *8-Bit ISA Prototype Card v1.0 & Esquemático Técnico* (2018). Tarjeta comercial con 74HCT688 y 74HCT245. [TexElec](https://texelec.com/product/8-bit-isa-prototype-card-v1-0-pcb/) | [Esquemático PDF](https://texelec.com/wp-content/uploads/2018/04/ISA-Device-Board.pdf)
+- **Monotech PCs:** *Low-Cost 8-Bit ISA Prototype Card* (2019–2022). Tarjeta prototipo compacta $100 \times 100\text{ mm}$ de hardware abierto. [GitHub](https://github.com/monotech/ISA-Prototype-Card)
+- **Andrew (Andavno):** *"ISA Bread Board v1.1"* (2022). Protoboard ISA bajo licencia CERN OHL v2. [Andavno](https://www.andavno.com/?p=783)
+- **Bauteile24:** *8-Bit ISA Prototyping Card – Full-Length* (Tindie). [Tindie](https://www.tindie.com/products/bauteile24/8bit-isa-prototyping-card-fulllength/)
+- **PCBWay Community:** *"Another 8 bit ISA prototyping board with bus strips"* (2021). [PCBWay](https://www.pcbway.com/project/shareproject/Another_8_bit_ISA_prototyping_board_with_bus_strips_4bc5a72b.html)
+- **Herbert R. Johnson (Herb's Stuff):** *"PC Prototype and Extender Cards: IBM PC, XT, AT Cards"*. Archivo histórico con fotos de la tarjeta IBM AT ([proto_atibm.jpg](https://www.retrotechnology.com/herbs_stuff/proto_atibm.jpg)) y wire-wrap ([proto_wire1.jpg](https://www.retrotechnology.com/herbs_stuff/proto_wire1.jpg)). [Retrotechnology](https://www.retrotechnology.com/herbs_stuff/pc_cards.html)
+- **EEVblog Vintage Computing:** *"Old IBM compatible PC/XT/AT cards"* (Foro EEVblog). [Discusión](https://www.eevblog.com/forum/vintage-computing/old-ibm-compatible-pcxtat-cards/75/)
+
 ---
 
 ## 10. Evaluación Detallada de Costos de Producción (Production Cost Analysis)

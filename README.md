@@ -577,6 +577,47 @@ The [`docs/templates/`](docs/templates/) directory contains exact **1:1 scale te
 
 ---
 
+### 17. Stripboard Rev 1.2 — 16-Bit ISA Prototyping Platform (JDR-PR10 Heritage)
+
+Building directly upon the modular rapid prototyping philosophy of Revisions 1.0, 1.1, and 1.1a, **Stripboard Rev 1.2** introduces a dedicated **16-Bit ISA (Industry Standard Architecture / IBM PC-AT)** prototyping expansion card engineered for retrocomputing, legacy industrial control, and custom hardware development on vintage PC/XT/AT architectures.
+
+#### Primary Historical References & Inspirations:
+- **[JDR Microdevices JDR-PR10](https://skycraftsurplus.com/products/jdr-microdevices-jdr-pr10-16-bit-prototype-isa-board.html)** (**Main Reference** / [ArtisanTG Archive](https://www.artisantg.com/TestMeasurement/68330-1/JDR-Microdevices-JDR-PR10-16-Bit-Prototype-ISA-Board) / [Herb's RetroTechnology](https://www.retrotechnology.com/herbs_stuff/pc_cards.html)): Classic 16-bit AT prototype card with integrated I/O bus decoding logic layout (74LS688, 74LS138, 74LS245, DIP-8 switch, and PAL/GAL socket).
+- **IBM Personal Computer AT Prototype Adapter ([proto_atibm.jpg](https://www.retrotechnology.com/herbs_stuff/proto_atibm.jpg)):** Official IBM full-length ($13.12\text{ in} \times 4.8\text{ in}$ / $333.25\text{ mm} \times 121.92\text{ mm}$) development card (Part #6139140 / 1984), introducing the 16-bit bus cycle select jumper (`J1` / `J_16BIT` asserting `/IOCS16` and `/MEMCS16`) and universal 37-pin D-shell rear bracket footprint.
+- **Full-Length Wire-Wrap AT Prototype Board ([proto_wire1.jpg](https://www.retrotechnology.com/herbs_stuff/proto_wire1.jpg)):** High-density plated through-hole matrix with dedicated edge power bus rails (+5V and 0V/GND) and front card-guide retention tab.
+- **[Hackaday Guide to Hacking Processor Buses](https://hackaday.com/2021/01/06/you-got-something-on-your-processor-bus-the-joys-of-hacking-isa-and-pci/) (Maya Posch):** Timing constraints, tri-state buffering, wait-state injection (`IO_CH_RDY`), zero-wait-state speedup (`/NOWS`), and address latching (`BALE`).
+- **[Bauteile24 Full-Length 8-Bit ISA Card](https://www.tindie.com/products/bauteile24/8bit-isa-prototyping-card-fulllength/) (Tindie):** Dedicated signal breakout row adjacent to the card-edge connector with silkscreen signal labels.
+- **[Andrew's ISA Bread Board v1.1](https://www.andavno.com/?p=783) (Andavno):** Modular rapid-prototyping layout and signal grouping for point-to-point wiring.
+- **[PCBWay 8-Bit ISA Prototyping Board with Bus Strips](https://www.pcbway.com/project/shareproject/Another_8_bit_ISA_prototyping_board_with_bus_strips_4bc5a72b.html):** Interleaved power and ground bus strips across prototyping columns.
+- **[EEVblog Vintage Computing Archive](https://www.eevblog.com/forum/vintage-computing/old-ibm-compatible-pcxtat-cards/75/):** Mechanical clearances, slot bracket alignment, and gold-finger chamfering specifications.
+
+#### Key Engineering Specifications:
+1. **Mechanical Form Factors (Dual Synthesis):**
+   - **Standard 3/4 AT Card:** $8500 \times 4520\text{ mil}$ ($215.90 \times 114.81\text{ mm}$), universally compatible with modern ATX, microATX, and retro Baby-AT cases without colliding with drive cages.
+   - **Full-Length IBM PC/AT Prototype Adapter:** $13120 \times 4520\text{ mil}$ ($333.25 \times 114.81\text{ mm}$), matching the exact 1984 IBM AT specification with front card-guide retention tabs and over **3,500 prototyping pads**.
+   - $1.60\text{ mm}$ ($0.062\text{ in}$) FR-4 thickness, $45^\circ$ beveled edge finger tabs, and dual M3 mounting holes for standard PC slot brackets.
+2. **Dual-Bus Edge Connector (98 Contacts):**
+   - **8-Bit Section (62 Pins):** 31 contacts Side A (Component) + 31 contacts Side B (Solder) on standard $100\text{ mil}$ ($2.54\text{ mm}$) pitch.
+   - **Keying Notch ($400\text{ mil}$ / $10.16\text{ mm}$):** Skips 4 pin positions, physically keying the 8-bit from 16-bit slot.
+   - **16-Bit Extension (36 Pins):** 18 contacts Side C (Component) + 18 contacts Side D (Solder) on $100\text{ mil}$ pitch.
+3. **Signal Breakout Strip:** All 98 bus signals broken out to through-hole test-point headers (`BRK_A`, `BRK_B`, `BRK_C`, `BRK_D`) immediately above the gold fingers with silkscreen net labels.
+4. **Integrated I/O Decoding & Bus Timing Bay:**
+   - **`U1` (74LS688):** 8-bit identity comparator matching address lines $A_2 \dots A_9$ against 8-position DIP switch `SW1` (with `RN1` $10\text{ k}\Omega$ pull-up network), gated by `AEN` ($0 = \text{CPU}, 1 = \text{DMA}$).
+   - **`U2` (74LS138):** 3-to-8 line decoder driven by $A_0 \dots A_2$, generating 8 independent active-low device chip selects (`/CS0` to `/CS7`).
+   - **`U3` & `U4` (Dual 74LS245):** Octal transceivers buffering data buses $D_0 \dots D_7$ and $D_8 \dots D_{15}$, directional control driven by `/IOR`, output enable driven by base address match.
+   - **`U5` (GAL16V8 / PAL16L8 Socket):** Dedicated 20-pin DIP footprint for custom programmable PLD decoding.
+   - **`J_16BIT` Header:** IBM AT 16-bit cycle select jumper asserted to pull `/IOCS16` and `/MEMCS16` low for 1-wait-state word transfers.
+   - **`JP_WAIT` Timing Header:** Direct breakout of `IO_CH_RDY` (wait-state injection), `/NOWS` (zero wait states), `BALE` (address latch timing), and `/IO_CH_CHK` (NMI channel check).
+5. **Prototyping Matrix:** Over 2,000 (3/4 AT) to 3,500+ (Full-Length) plated through-holes ($80\text{ mil}$ pad, $35\text{ mil}$ drill) with heavy $40\text{ mil}$ bottom copper rails for $+5\text{ V}$ and `GND`, auxiliary taps for $+12\text{ V}$, $-12\text{ V}$, and $-5\text{ V}$, and distributed $100\text{ nF}$ ceramic bypass capacitors.
+6. **Rear Bracket Interface:** Universal 37-pin D-sub pattern supporting DE-9, DA-15, DB-25, and DB-37 connectors, plus dual-row 34-pin box header footprint (`IDC_HDR1/2`).
+
+- **Full Technical Specification:** [`docs/CUSTOM_STRIPBOARD_REV1.2_ISA_SPEC.md`](docs/CUSTOM_STRIPBOARD_REV1.2_ISA_SPEC.md)
+- **Top Assembly Preview (300 DPI):** [`lepton/rev1.2_isa/stripboard_rev1.2_isa_preview_300dpi.png`](lepton/rev1.2_isa/stripboard_rev1.2_isa_preview_300dpi.png)
+- **Bottom Solder Preview (300 DPI):** [`lepton/rev1.2_isa/stripboard_rev1.2_isa_bottom_preview_300dpi.png`](lepton/rev1.2_isa/stripboard_rev1.2_isa_bottom_preview_300dpi.png)
+- **Schematic Export:** [`lepton/rev1.2_isa/stripboard_rev1.2_isa.png`](lepton/rev1.2_isa/stripboard_rev1.2_isa.png)
+
+---
+
 ## Directory Structure
 
 ```
@@ -602,6 +643,15 @@ fanControl/
 │       ├── stripboard_rev1.1a.pcb    # pcb-rnd layout with shifted sandwich, filled rows, dual LM317, KRE 10P, scratch-pad
 │       ├── stripboard_rev1.1a_preview_300dpi.png       # Top component view (300 DPI)
 │       └── stripboard_rev1.1a_bottom_preview_300dpi.png # Bottom solder/edge view (300 DPI)
+│   └── rev1.2_isa/                   # Stripboard Rev 1.2: 16-Bit ISA Prototyping Platform (JDR-PR10 Heritage)
+│       ├── Makefile                  # Build targets for symbols, schematic, layout and previews
+│       ├── generate_symbols.py       # Procedural Lepton symbol synthesizer (74LS688, 74LS138, 74LS245, ISA 62P/36P)
+│       ├── build_rev1.2_schematic.py # Lepton-EDA hierarchical schematic synthesizer
+│       ├── layout_isa_rev1.2.py      # Parametric PCB synthesizer for 16-bit ISA card & 300 DPI renders
+│       ├── stripboard_rev1.2_isa.sch # Complete Lepton-EDA schematic
+│       ├── stripboard_rev1.2_isa.pcb # pcb-rnd CAD layout (3/4 AT, 98-pin edge card, I/O decode bay, 2000+ pads)
+│       ├── stripboard_rev1.2_isa_preview_300dpi.png        # Top assembly photorealistic preview (300 DPI)
+│       └── stripboard_rev1.2_isa_bottom_preview_300dpi.png # Bottom solder/copper preview (300 DPI)
 ├── firmware/                         # ATmega328P Pure C Firmware
 │   ├── Makefile                      # AVR-GCC compilation and avrdude USB flashing
 │   ├── main.c                        # Main loop, command processor & failsafe watchdog
@@ -774,6 +824,42 @@ This project was conceived, designed, coded, debugged, and documented end-to-end
   [https://docs.kernel.org/hwmon/](https://docs.kernel.org/hwmon/)
 - **Linux USB-to-Serial Driver:**  
   In-tree kernel driver `drivers/usb/serial/ch341.c`.
+
+### 4. ISA Bus Architecture & Retrocomputing Prototyping References
+- **IBM Corporation:** *Technical Reference: Options and Adapters, Volume 1* (April 1984, Revised Edition). Document Number 6322509, IBM Personal Computer Hardware Reference Library.  
+  Definitive technical documentation of the IBM PC/AT architecture, establishing physical dimensions ($4.8'' \times 13.12''$ / $121.9\text{ mm} \times 333.25\text{ mm}$), component clearance envelope ($\le 12.7\text{ mm} / 0.5''$), voltage ($+5\text{V}$) and ground ($0\text{V}$) perimeter bus bars, 16-bit cycle select jumper (`J1`), and universal 37-position rear bracket D-shell footprint for the official **IBM Personal Computer AT Prototype Adapter** (Part #6139140).  
+  Archived at Bitsavers: [https://bitsavers.org/pdf/ibm/pc/cards/Technical_Reference_Options_and_Adapters_Volume_1_Apr84.pdf](https://bitsavers.org/pdf/ibm/pc/cards/Technical_Reference_Options_and_Adapters_Volume_1_Apr84.pdf)
+- **JDR Microdevices:** *JDR-PR10 16-Bit Prototype ISA Board User Guide & Technical Manual* (1988–1992).  
+  Benchmark vintage 16-bit IBM PC/AT wire-wrap and prototyping expansion card featuring pre-routed bus decoding logic: 74LS688 8-bit identity comparator, 8-position DIP switch for base address selection (`0x200`–`0x3FC`), 74LS138 3-to-8 line decoder, dual 74LS245 octal bus transceivers, 20-pin PAL/GAL socket, gold-plated edge card contacts, and DB37 rear bracket cutout.  
+  Catalog & Surplus References: [Skycraft Surplus SKU 021750](https://skycraftsurplus.com/products/jdr-microdevices-jdr-pr10-16-bit-prototype-isa-board.html) | [Artisan Technology Group Stock #68330-1](https://www.artisantg.com/TestMeasurement/68330-1/JDR-Microdevices-JDR-PR10-16-Bit-Prototype-ISA-Board)
+- **Maya Posch:** *"You Got Something On Your Processor Bus: The Joys Of Hacking ISA And PCI"* (Hackaday, January 6, 2021).  
+  Comprehensive engineering overview of custom hardware interfacing on the ISA parallel processor bus, focusing on tri-state bus transceiver loading (74LS245/74HCT245), wait-state injection via `IO_CH_RDY`, zero-wait-state speedup with `/NOWS`, bus address latching using `BALE`, and non-maskable interrupt (NMI) triggering via `/IO_CH_CHK`.  
+  Article: [https://hackaday.com/2021/01/06/you-got-something-on-your-processor-bus-the-joys-of-hacking-isa-and-pci/](https://hackaday.com/2021/01/06/you-got-something-on-your-processor-bus-the-joys-of-hacking-isa-and-pci/)
+- **David Choi (profdc9):** *ISACard — ATmega328P / 82C55 / ROM Multifunction ISA Expansion Card* (GitHub, 2021–2024).  
+  Open-hardware ISA peripheral card uniting an **Atmel ATmega328P microcontroller** with an Intel 82C55 PPI, parallel ROM, and Wiznet W5500 SPI Ethernet / SD-card interfaces to deliver modern mass storage and networking to vintage IBM PC architectures.  
+  Repository: [https://github.com/profdc9/ISACard](https://github.com/profdc9/ISACard)
+- **TexElec:** *8-Bit ISA Prototype Card v1.0 & ISA Device Board Technical Schematic* (2018).  
+  Hardware schematic and PCB implementation confirming the 74HCT688 magnitude comparator (`0x000`–`0x3FC` range) + 74HCT245 bidirectional bus transceiver topology with dedicated breakout headers for address lines ($A_0, A_1$), strobes (`/IOR`, `/IOW`), `AEN`, `RESET`, and IRQ lines.  
+  Product: [https://texelec.com/product/8-bit-isa-prototype-card-v1-0-pcb/](https://texelec.com/product/8-bit-isa-prototype-card-v1-0-pcb/) | Schematic PDF: [https://texelec.com/wp-content/uploads/2018/04/ISA-Device-Board.pdf](https://texelec.com/wp-content/uploads/2018/04/ISA-Device-Board.pdf)
+- **Monotech PCs:** *Low-Cost 8-Bit ISA Prototype Card* (2019–2022).  
+  Open-hardware $100 \times 100\text{ mm}$ ($10 \times 10\text{ cm}$) budget form-factor prototyping card engineered for cost-effective PCB prototype pool fabrication (PCBWay / JLCPCB).  
+  Product Store: [https://monotech.fwscart.com/product/low-cost-8-bit-isa-prototype-card](https://monotech.fwscart.com/product/low-cost-8-bit-isa-prototype-card) | Hardware Repository: [https://github.com/monotech/ISA-Prototype-Card](https://github.com/monotech/ISA-Prototype-Card)
+- **Andrew (Andavno):** *"ISA Bread Board v1.1"* (Andavno Retrocomputing, Post #783, January 2022).  
+  Design, layout, and manufacturing files for an open-source 8-bit ISA breadboard prototyping carrier card with grouped top-edge bus breakouts licensed under CERN OHL v2.  
+  Project Post: [https://www.andavno.com/?p=783](https://www.andavno.com/?p=783)
+- **Bauteile24:** *8-Bit ISA Prototyping Card – Full-Length* (Tindie, 2020).  
+  Full-length XT prototyping card featuring individual test points for every single ISA bus signal placed directly adjacent to the edge fingers with silkscreen labeling.  
+  Storefront: [https://www.tindie.com/products/bauteile24/8bit-isa-prototyping-card-fulllength/](https://www.tindie.com/products/bauteile24/8bit-isa-prototyping-card-fulllength/)
+- **PCBWay Community:** *"Another 8 bit ISA prototyping board with bus strips"* (Project 4bc5a72b, 2021).  
+  Open-source shared PCB design featuring continuous longitudinal power and ground bus strips across prototyping columns.  
+  Shared Project: [https://www.pcbway.com/project/shareproject/Another_8_bit_ISA_prototyping_board_with_bus_strips_4bc5a72b.html](https://www.pcbway.com/project/shareproject/Another_8_bit_ISA_prototyping_board_with_bus_strips_4bc5a72b.html)
+- **Herbert R. Johnson (Herb's Stuff):** *"PC Prototype and Extender Cards: IBM PC, XT, AT Cards"* (Retrotechnology.com).  
+  Comprehensive photographic archive and technical compendium of vintage PC prototyping cards, wire-wrap adapters, Vector plugboards, JDR Microdevices cards, and IBM prototype adapters.  
+  Compendium: [https://www.retrotechnology.com/herbs_stuff/pc_cards.html](https://www.retrotechnology.com/herbs_stuff/pc_cards.html)  
+  Photographic Archives: [IBM AT Prototype Adapter (proto_atibm.jpg)](https://www.retrotechnology.com/herbs_stuff/proto_atibm.jpg) | [Wire-Wrap AT Board (proto_wire1.jpg)](https://www.retrotechnology.com/herbs_stuff/proto_wire1.jpg)
+- **EEVblog Vintage Computing Community:** *"Old IBM compatible PC/XT/AT cards"* (EEVblog Forum Thread #136932, Reply #75).  
+  Visual discussions, technical documentation, card-edge chamfering standards, and retro hardware development experiences.  
+  Discussion: [https://www.eevblog.com/forum/vintage-computing/old-ibm-compatible-pcxtat-cards/75/](https://www.eevblog.com/forum/vintage-computing/old-ibm-compatible-pcxtat-cards/75/)
 
 ---
 
