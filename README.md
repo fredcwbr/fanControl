@@ -46,7 +46,7 @@ A comprehensive hardware, firmware, and software system for integrating custom c
    - [Sub-revision 1.1a — Sandwich Shift & 32 Continuous Rows](#16-sub-revision-11a--sandwich-shift--32-continuous-rows)
 5. [Printable 1:1 Scale Templates](#printable-11-scale-templates)
 6. [Directory Structure](#directory-structure)
-7. [Quick Start & Build Guide](#quick-start--build-guide)
+7. [Quick Start & Build Guide & Flash Guide](#quick-start--build-guide)
 8. [Assisted by AI - Gemini 3.8 Flash Medium](#8-assisted-by-ai---gemini-38-flash-medium)
 9. [Bibliography & References](#bibliography--references)
 10. [Comprehensive Production Cost Analysis](#10-comprehensive-production-cost-analysis)
@@ -689,34 +689,49 @@ fanControl/
 
 ---
 
-## Quick Start & Build Guide
+## Quick Start & Build Guide & Flash Guide
 
-### 1. Compile Firmware & Linux Daemon
+### 1. Build Firmware, Daemon, and TUI
+Compile the controller firmware, the Linux daemon, and the C ncurses dashboard:
 ```bash
 make
 ```
 
-### 2. Flash ATmega328P over USB
-Connect the board to your PC via USB:
+### 2. Flash the Firmware to the ATmega328P
+Upload the binary using your programmer or USB-Serial interface (defaults to `stk500v1` on `/dev/ttyACM0` at `19200` baud; override `PORT`, `BAUD`, or `PROGRAMMER` as needed):
 ```bash
-cd firmware
-make flash PORT=/dev/ttyUSB0
+make -C firmware flash PORT=/dev/ttyUSB0 BAUD=38400 PROGRAMMER=arduino
 ```
 
-### 3. Test Controller from Linux CLI
-```bash
-cd ../daemon
-./fancontrold --list-hwmon                       # Scan host PC temperature sensors
-./fancontrold -p /dev/ttyUSB0 --status           # Query live fan RPM and PWM duties
-./fancontrold -p /dev/ttyUSB0 --setall 180       # Set all fans to ~70% speed
-```
+### 3. Configure and Install the Linux Daemon
+Edit `daemon/fancontrol.conf` to define your temperature sensors, fan curve, and UI refresh rate:
+* **Dynamic `hwmon` paths:** Use `name:<driver>:<input>` (such as `name:coretemp:temp1_input`) instead of numbered `hwmonX` directories so sensor bindings survive reboots.
+* **Dashboard polling:** Set `dashboard_interval` (defaults to `5` seconds) to synchronize refresh rates across all GUI and TUI dashboards.
 
-### 4. Install Background systemd Service
+Install the daemon symlinks, udev rules, and systemd unit (`BindsTo=dev-fancontrol.device`):
 ```bash
-sudo make install
+sudo make -C daemon install
 sudo systemctl enable --now fancontrol.service
-sudo systemctl status fancontrol.service
 ```
+
+Reload configuration changes at runtime without restarting the service (`SIGHUP`):
+```bash
+sudo systemctl reload fancontrol.service
+```
+
+To cleanly remove all installed symlinks and service units:
+```bash
+sudo make -C daemon uninstall
+```
+
+### 4. Run the Monitoring Dashboards
+All three interfaces read live PWM/RPM telemetry for `CH1`?`CH4` from `/run/fancontrold.status` and cache SMART data for 20 seconds (press `r` in either TUI or click **Refresh Now** in the GUI to force a SMART refresh):
+```bash
+./dashboard/gui_app.py        # Tkinter desktop GUI
+./dashboard/tui_rich.py       # Python Rich terminal UI (TUI)
+./dashboard/tui_c/fancontrol-tui  # Lightweight C ncurses TUI
+```
+
 
 ---
 
