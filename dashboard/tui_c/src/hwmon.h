@@ -1,6 +1,8 @@
 #ifndef HWMON_H
 #define HWMON_H
 
+#include <stdbool.h>
+
 #define MAX_SENSORS 16
 #define MAX_TEMPS   16
 #define MAX_FANS    8
@@ -39,6 +41,15 @@ typedef struct {
     hwmon_device_t devices[MAX_SENSORS];
 } hwmon_info_t;
 
+typedef struct {
+    bool active;
+    double max_temp;
+    int target_pwm;
+    int ch_pwm[4];
+    int ch_rpm[4];
+} controller_status_t;
+
 void hwmon_read_all(hwmon_info_t *info);
+void controller_read_status(controller_status_t *ctrl, bool demo_mode);
 
 #endif /* HWMON_H */

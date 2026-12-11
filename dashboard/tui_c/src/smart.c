@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <ctype.h>
 #include "smart.h"
+#include <time.h>
 
 static void read_str(const char *path, char *out, size_t max_len) {
     FILE *f = fopen(path, "r");
@@ -19,77 +20,78 @@ static void read_str(const char *path, char *out, size_t max_len) {
     fclose(f);
 }
 
-static void query_smartctl(disk_smart_t *d) {
-    char cmd[256];
-    // Try smartctl -j -a, if failure try with -d sat
-    snprintf(cmd, sizeof(cmd), "smartctl -j -a %s 2>/dev/null", d->dev);
+static size_t run_cmd_capture(const char *cmd, char *buf, size_t max_len) {
     FILE *fp = popen(cmd, "r");
-    if (!fp) {
-        d->has_access = false;
-        return;
-    }
-
-    char *buf = malloc(65536);
-    if (!buf) {
-        pclose(fp);
-        d->has_access = false;
-        return;
-    }
+    if (!fp) return 0;
 
     size_t total = 0;
-    while (!feof(fp) && total < 65530) {
+    while (!feof(fp) && total < max_len - 1) {
         size_t n = fread(buf + total, 1, 4096, fp);
         if (n == 0) break;
         total += n;
     }
     buf[total] = '\0';
     pclose(fp);
+    return total;
+}
 
-    // If sat layer error occurred, retry with -d sat
-    if (strstr(buf, "SAT layer") || (total < 50 && !strstr(buf, "smart_status"))) {
-        snprintf(cmd, sizeof(cmd), "smartctl -j -a -d sat %s 2>/dev/null", d->dev);
-        fp = popen(cmd, "r");
-        if (fp) {
-            total = 0;
-            while (!feof(fp) && total < 65530) {
-                size_t n = fread(buf + total, 1, 4096, fp);
-                if (n == 0) break;
-                total += n;
-            }
-            buf[total] = '\0';
-            pclose(fp);
+static void query_smartctl(disk_smart_t *d) {
+    char *buf = malloc(65536);
+    if (!buf) {
+        d->has_access = false;
+        return;
+    }
+
+    const char *commands[] = {
+        "smartctl -j -a %s 2>/dev/null",
+        "smartctl -j -a -d sat %s 2>/dev/null",
+        "sudo -n /usr/sbin/smartctl -j -a %s 2>/dev/null",
+        "sudo -n /usr/sbin/smartctl -j -a -d sat %s 2>/dev/null"
+    };
+
+    bool got_full_data = false;
+    for (int i = 0; i < 4; i++) {
+        char cmd[256];
+        snprintf(cmd, sizeof(cmd), commands[i], d->dev);
+        size_t total = run_cmd_capture(cmd, buf, 65536);
+        if (total > 50 && (strstr(buf, "\"ata_smart_attributes\"") || strstr(buf, "\"nvme_smart_health_information_log\""))) {
+            got_full_data = true;
+            break;
         }
     }
 
-    // Check if we got valid smart status
     char *status_pos = strstr(buf, "\"passed\":");
-    if (status_pos) {
+    if (got_full_data || status_pos) {
         d->has_access = true;
-        if (strstr(status_pos, "true")) {
+        if (status_pos && strstr(status_pos, "true")) {
             snprintf(d->status, sizeof(d->status), "PASSED");
             d->health_pct = 100;
-        } else {
+        } else if (status_pos) {
             snprintf(d->status, sizeof(d->status), "FAILED");
             d->health_pct = 0;
+        } else {
+            snprintf(d->status, sizeof(d->status), "UNKNOWN");
         }
 
-        // Temperature
-        char *temp_pos = strstr(buf, "\"current\":");
-        if (temp_pos) {
-            int t = 0;
-            if (sscanf(temp_pos, "\"current\": %d", &t) == 1) {
-                d->temp_c = t;
+        // Temperature from top-level "temperature": { "current": 35 }
+        char *temp_blk = strstr(buf, "\"temperature\":");
+        if (temp_blk) {
+            char *cur_pos = strstr(temp_blk, "\"current\":");
+            if (cur_pos && (cur_pos - temp_blk) < 80) {
+                int t = 0;
+                if (sscanf(cur_pos, "\"current\": %d", &t) == 1) {
+                    d->temp_c = t;
+                }
             }
         }
 
-        // Search attribute tables for Reallocated, Pending, Uncorrectable, CRC
+        // Search attribute tables for Reallocated, Pending, Uncorrectable, CRC, and fallback Temp
         char *p = buf;
         while ((p = strstr(p, "\"name\":")) != NULL) {
             char attr_name[64] = {0};
             if (sscanf(p, "\"name\": \"%63[^\"]\"", attr_name) == 1) {
-                // Find "value": inside "raw"
                 char *raw_pos = strstr(p, "\"raw\":");
-                if (raw_pos && (raw_pos - p) < 300) {
+                if (raw_pos && (raw_pos - p) < 400) {
                     char *val_pos = strstr(raw_pos, "\"value\":");
                     if (val_pos) {
                         int rval = 0;
@@ -120,9 +122,27 @@ static void query_smartctl(disk_smart_t *d) {
 
     free(buf);
 }
+#define SMART_CACHE_TTL_SEC 20
+
+static disks_info_t g_smart_cache;
+static time_t g_smart_last_fetch = 0;
+static bool g_smart_last_demo = false;
+
+void smart_invalidate_cache(void) {
+    g_smart_last_fetch = 0;
+}
 
 void smart_read_all(disks_info_t *info, bool demo_mode) {
     if (!info) return;
+
+    time_t now = time(NULL);
+    if (g_smart_last_fetch > 0 &&
+        g_smart_last_demo == demo_mode &&
+        difftime(now, g_smart_last_fetch) < SMART_CACHE_TTL_SEC) {
+        memcpy(info, &g_smart_cache, sizeof(disks_info_t));
+        return;
+    }
+
     memset(info, 0, sizeof(disks_info_t));
 
     glob_t g;
@@ -193,4 +213,10 @@ void smart_read_all(disks_info_t *info, bool demo_mode) {
         info->count++;
     }
     globfree(&g);
+
+    memcpy(&g_smart_cache, info, sizeof(disks_info_t));
+    g_smart_last_fetch = now;
+    g_smart_last_demo = demo_mode;
 }
+
+

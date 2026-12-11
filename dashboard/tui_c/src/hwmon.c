@@ -4,6 +4,9 @@
 #include <string.h>
 #include <glob.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <time.h>
+
 #include "hwmon.h"
 
 static void read_str_file(const char *path, char *out, size_t max_len) {
@@ -148,3 +151,47 @@ void hwmon_read_all(hwmon_info_t *info) {
     }
     globfree(&g);
 }
+
+void controller_read_status(controller_status_t *ctrl, bool demo_mode) {
+    if (!ctrl) return;
+    memset(ctrl, 0, sizeof(controller_status_t));
+
+    if (demo_mode) {
+        ctrl->active = true;
+        ctrl->max_temp = 45.0;
+        ctrl->target_pwm = 96;
+        int demo_rpms[4] = {1140, 1110, 980, 0};
+        for (int i = 0; i < 4; i++) {
+            ctrl->ch_pwm[i] = 96;
+            ctrl->ch_rpm[i] = demo_rpms[i];
+        }
+        return;
+    }
+
+    const char *path = "/run/fancontrold.status";
+    struct stat st;
+    if (stat(path, &st) != 0) return;
+    if (difftime(time(NULL), st.st_mtime) > 10.0) return;
+
+    FILE *fp = fopen(path, "r");
+    if (!fp) return;
+
+    char line[256];
+    while (fgets(line, sizeof(line), fp)) {
+        if (strncmp(line, "temp=", 5) == 0) {
+            ctrl->max_temp = atof(line + 5);
+        } else if (strncmp(line, "pwm=", 4) == 0) {
+            ctrl->target_pwm = atoi(line + 4);
+        } else if (strncmp(line, "status=", 7) == 0) {
+            if (sscanf(line + 7, "STATUS CH1:%d,%d CH2:%d,%d CH3:%d,%d CH4:%d,%d",
+                       &ctrl->ch_pwm[0], &ctrl->ch_rpm[0],
+                       &ctrl->ch_pwm[1], &ctrl->ch_rpm[1],
+                       &ctrl->ch_pwm[2], &ctrl->ch_rpm[2],
+                       &ctrl->ch_pwm[3], &ctrl->ch_rpm[3]) == 8) {
+                ctrl->active = true;
+            }
+        }
+    }
+    fclose(fp);
+}
+

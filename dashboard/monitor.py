@@ -10,6 +10,92 @@ import json
 import shutil
 import subprocess
 from typing import Dict, List, Any, Optional
+import time
+
+def load_dashboard_interval(config_path: str = "/etc/fancontrol/fancontrol.conf", default_sec: float = 5.0) -> float:
+    if not os.path.exists(config_path):
+        return default_sec
+    try:
+        with open(config_path, "r") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = [part.strip() for part in line.split("=", 1)]
+                if k == "dashboard_interval":
+                    val = float(v)
+                    if val > 0:
+                        return val
+    except Exception:
+        pass
+    return default_sec
+
+
+class ControllerMonitor:
+    def __init__(self, status_path: str = "/run/fancontrold.status"):
+        self.status_path = status_path
+
+    def get_status(self, demo_mode: bool = False) -> Dict[str, Any]:
+        result: Dict[str, Any] = {
+            "active": False,
+            "max_temp": None,
+            "target_pwm": None,
+            "channels": []
+        }
+
+        if demo_mode:
+            result["active"] = True
+            result["max_temp"] = 45.0
+            result["target_pwm"] = 96
+            result["channels"] = [
+                {"ch": 1, "pwm": 96, "duty_pct": 37.6, "rpm": 1140},
+                {"ch": 2, "pwm": 96, "duty_pct": 37.6, "rpm": 1110},
+                {"ch": 3, "pwm": 96, "duty_pct": 37.6, "rpm": 980},
+                {"ch": 4, "pwm": 96, "duty_pct": 37.6, "rpm": 0},
+            ]
+            return result
+
+        if not os.path.exists(self.status_path):
+            return result
+
+        try:
+            # Consider stale if older than 10 seconds
+            if (time.time() - os.path.getmtime(self.status_path)) > 10.0:
+                return result
+
+            kv: Dict[str, str] = {}
+            with open(self.status_path, "r") as f:
+                for line in f:
+                    if "=" in line:
+                        k, v = line.strip().split("=", 1)
+                        kv[k] = v
+
+            if "temp" in kv:
+                result["max_temp"] = float(kv["temp"])
+            if "pwm" in kv:
+                result["target_pwm"] = int(kv["pwm"])
+
+            # Parse "STATUS CH1:94,1200 CH2:94,1150 CH3:94,0 CH4:94,0"
+            raw_status = kv.get("status", "")
+            for part in raw_status.split():
+                if part.startswith("CH") and ":" in part and "," in part:
+                    ch_str, vals = part[2:].split(":", 1)
+                    pwm_s, rpm_s = vals.split(",", 1)
+                    pwm_v = int(pwm_s)
+                    rpm_v = int(rpm_s)
+                    result["channels"].append({
+                        "ch": int(ch_str),
+                        "pwm": pwm_v,
+                        "duty_pct": round((pwm_v / 255.0) * 100.0, 1),
+                        "rpm": rpm_v
+                    })
+
+            if result["channels"]:
+                result["active"] = True
+        except Exception:
+            pass
+
+        return result
 
 class HwmonMonitor:
     def __init__(self, hwmon_root: str = "/sys/class/hwmon"):
@@ -40,36 +126,36 @@ class HwmonMonitor:
 
             # Scan temperature inputs
             for temp_input in sorted(glob.glob(os.path.join(hwmon_dir, "temp*_input"))):
-                base = temp_input[:-6]  # strip '_input'
-                label_file = f"{base}_label"
-                label = os.path.basename(base)
-                if os.path.exists(label_file):
-                    try:
-                        with open(label_file, "r") as f:
-                            label = f.read().strip()
-                    except Exception:
-                        pass
+              base = temp_input[:-6]  # strip '_input'
+              label_file = f"{base}_label"
+              label = os.path.basename(base)
+              if os.path.exists(label_file):
+                  try:
+                      with open(label_file, "r") as f:
+                          label = f.read().strip()
+                  except Exception:
+                      pass
 
-            crit_file = f"{base}_crit"
-            crit = None
-            if os.path.exists(crit_file):
-                try:
-                    with open(crit_file, "r") as f:
-                        crit = float(f.read().strip()) / 1000.0
-                except Exception:
-                    pass
+              crit_file = f"{base}_crit"
+              crit = None
+              if os.path.exists(crit_file):
+                  try:
+                      with open(crit_file, "r") as f:
+                          crit = float(f.read().strip()) / 1000.0
+                  except Exception:
+                      pass
 
-                try:
-                    with open(temp_input, "r") as f:
-                        temp_c = float(f.read().strip()) / 1000.0
-                        hw_info["temps"].append({
-                            "label": label,
-                            "temp": temp_c,
-                            "crit": crit,
-                            "path": temp_input
-                        })
-                except Exception:
-                    pass
+              try:
+                  with open(temp_input, "r") as f:
+                      temp_c = float(f.read().strip()) / 1000.0
+                      hw_info["temps"].append({
+                          "label": label,
+                          "temp": temp_c,
+                          "crit": crit,
+                          "path": temp_input
+                      })
+              except Exception:
+                  pass
 
             # Scan fans (RPM)
             for fan_input in sorted(glob.glob(os.path.join(hwmon_dir, "fan*_input"))):
@@ -118,13 +204,22 @@ class HwmonMonitor:
 
 
 class SmartMonitor:
-    def __init__(self):
+    def __init__(self, cache_ttl_sec: float = 20.0):
+        self.cache_ttl_sec = cache_ttl_sec
+        self._cache: Dict[str, Dict[str, Any]] = {}
+        self._cache_ts: Dict[str, float] = {}
+        self._cache_demo: Optional[bool] = None
+
         for candidate in [shutil.which("smartctl"), "/usr/sbin/smartctl", "/sbin/smartctl", "/usr/local/sbin/smartctl"]:
             if candidate and os.path.exists(candidate):
                 self.smartctl_bin = candidate
                 break
         else:
             self.smartctl_bin = shutil.which("smartctl") or "/usr/sbin/smartctl"
+
+    def invalidate_cache(self) -> None:
+        self._cache.clear()
+        self._cache_ts.clear()
 
     def list_disks(self) -> List[Dict[str, Any]]:
         disks = []
@@ -219,6 +314,16 @@ class SmartMonitor:
 
     def get_disk_smart(self, disk_info: Dict[str, Any], demo_mode: bool = False) -> Dict[str, Any]:
         dev = disk_info["dev"]
+        now = time.time()
+
+        if self._cache_demo != demo_mode:
+            self.invalidate_cache()
+            self._cache_demo = demo_mode
+
+        if dev in self._cache and (now - self._cache_ts.get(dev, 0.0)) < self.cache_ttl_sec:
+            return self._cache[dev]
+
+
         result: Dict[str, Any] = {
             "dev": dev,
             "name": disk_info["name"],
@@ -250,11 +355,15 @@ class SmartMonitor:
             result["uncorrectable_sectors"] = 0
             result["crc_errors"] = 0
             result["ata_errors"] = 0
+            self._cache[dev] = result
+            self._cache_ts[dev] = now
             return result
 
         data = self._run_smartctl_json(dev)
         if not data:
             result["error_msg"] = "Sem permissão (requer sudo/root)"
+            self._cache[dev] = result
+            self._cache_ts[dev] = now
             return result
 
         # Overall Status
@@ -337,6 +446,8 @@ class SmartMonitor:
             elif result["status"] == "PASSED":
                 result["health_percent"] = 100
 
+        self._cache[dev] = result
+        self._cache_ts[dev] = now
         return result
 
 

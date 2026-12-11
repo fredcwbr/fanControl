@@ -1,8 +1,9 @@
 MCU ?= atmega328p
 F_CPU ?= 8000000UL
-BAUD ?= 38400
-PORT ?= /dev/ttyUSB0
-PROGRAMMER ?= arduino
+BAUD ?= 19200
+# PORT ?= /dev/ttyUSB0
+PORT ?= /dev/ttyACM0
+PROGRAMMER ?= stk500v1
 
 CC = avr-gcc
 OBJCOPY = avr-objcopy
@@ -39,7 +40,8 @@ flash: $(TARGET).hex
 
 # Fuse configuration for Internal 8 MHz RC Oscillator:
 # Low Fuse 0xE2: Internal RC 8MHz, 6CK + 14CK + 65ms startup (no CKDIV8)
-# High Fuse 0xD9: SPI enabled, 2KB Bootloader size (or 0xDF for no bootloader)
+# High Fuse 0xD9: SPI enabled, BOOTRST unprogrammed (starts at 0x0000)
 # Extended Fuse 0xFD: Brown-out detection at 2.7V
 fuses:
-	$(AVRDUDE) -c $(PROGRAMMER) -p $(MCU) -P $(PORT) -U lfuse:w:0xe2:m -U hfuse:w:0xd9:m -U efuse:w:0xfd:m
+	$(AVRDUDE) -c $(PROGRAMMER) -p $(MCU) -P $(PORT) -b $(BAUD) -U lfuse:w:0xe2:m -U hfuse:w:0xd9:m -U efuse:w:0xfd:m
+

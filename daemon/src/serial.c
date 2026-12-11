@@ -58,6 +58,8 @@ int serial_open(const char *port, int baud_rate) {
         return -1;
     }
 
+    fcntl(fd, F_SETFL, 0);
+
     // Give Arduino/ch340 time to reset after DTR toggle
     usleep(1500000);
     tcflush(fd, TCIOFLUSH);

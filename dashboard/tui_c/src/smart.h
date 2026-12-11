@@ -28,5 +28,7 @@ typedef struct {
 } disks_info_t;
 
 void smart_read_all(disks_info_t *info, bool demo_mode);
+void smart_invalidate_cache(void);
+
 
 #endif /* SMART_H */

@@ -12,7 +12,7 @@ from datetime import datetime
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from monitor import HwmonMonitor, SmartMonitor, RaidMonitor, LvmMonitor
+from monitor import HwmonMonitor, SmartMonitor, RaidMonitor, LvmMonitor, ControllerMonitor, load_dashboard_interval
 
 class FanControlGUI(tk.Tk):
     def __init__(self):
@@ -38,10 +38,12 @@ class FanControlGUI(tk.Tk):
         self.smart_mon = SmartMonitor()
         self.raid_mon = RaidMonitor()
         self.lvm_mon = LvmMonitor()
+        self.ctrl_mon = ControllerMonitor()
 
         self.demo_mode = tk.BooleanVar(value=False)
         self.auto_refresh = tk.BooleanVar(value=True)
-        self.refresh_interval_ms = 1500
+        interval_sec = load_dashboard_interval("/etc/fancontrol/fancontrol.conf", default_sec=5.0)
+        self.refresh_interval_ms = int(interval_sec * 1000)
 
         self.disks = self.smart_mon.list_disks()
 
@@ -103,7 +105,12 @@ class FanControlGUI(tk.Tk):
         perm_lbl.pack(side=tk.LEFT, padx=16)
 
         # Controls on Right
-        btn_refresh = ttk.Button(top_bar, text="🔄 Atualizar Agora", command=self.refresh_once)
+        #btn_refresh = ttk.Button(top_bar, text="🔄 Atualizar Agora", command=self.refresh_once)
+        btn_refresh = ttk.Button(
+            top_bar,
+            text="🔄 Atualizar Agora",
+            command=lambda: (self.smart_mon.invalidate_cache(), self.refresh_once())
+        )
         btn_refresh.pack(side=tk.RIGHT, padx=4)
 
         chk_demo = ttk.Checkbutton(top_bar, text="Modo Demonstração (SMART)", variable=self.demo_mode, command=self.refresh_once)
@@ -282,13 +289,14 @@ class FanControlGUI(tk.Tk):
     def _fetch_and_render(self):
         hw_sensors = self.hw_mon.get_sensors()
         demo = self.demo_mode.get()
+        ctrl_data = self.ctrl_mon.get_status(demo_mode=demo)
         smart_data = [self.smart_mon.get_disk_smart(d, demo_mode=demo) for d in self.disks]
         raids = self.raid_mon.get_arrays()
         lvm = self.lvm_mon.get_lvm_info()
 
-        self.after(0, lambda: self._apply_data(hw_sensors, smart_data, raids, lvm))
+        self.after(0, lambda: self._apply_data(hw_sensors, ctrl_data, smart_data, raids, lvm))
 
-    def _apply_data(self, hw_sensors, smart_data, raids, lvm):
+    def _apply_data(self, hw_sensors, ctrl_data, smart_data, raids, lvm):
         # 1. Update SMART Tree
         for item in self.smart_tree.get_children():
             self.smart_tree.delete(item)
@@ -371,6 +379,22 @@ class FanControlGUI(tk.Tk):
         # 4. Update Hwmon Cards
         for widget in self.hwmon_container.winfo_children():
             widget.destroy()
+
+        # ATmega328P Controller Card
+        ctrl_card = ttk.Frame(self.hwmon_container, style="Card.TFrame", padding=10)
+        ctrl_card.pack(fill=tk.X, expand=True, padx=8, pady=6)
+        ttk.Label(ctrl_card, text="🎛️ CONTROLADOR ATMEGA328P (CH1–CH4)", style="SubHeader.TLabel").pack(anchor="w", pady=(0, 6))
+
+        if not ctrl_data.get("active"):
+            ttk.Label(ctrl_card, text="Daemon fancontrold inativo ou sem telemetria em /run/fancontrold.status", style="Card.TLabel").pack(anchor="w")
+        else:
+            for ch in ctrl_data["channels"]:
+                row = ttk.Frame(ctrl_card, style="Card.TFrame")
+                row.pack(fill=tk.X, pady=2)
+                ttk.Label(row, text=f"Canal {ch['ch']} (CH{ch['ch']}):", style="Card.TLabel", width=22).pack(side=tk.LEFT)
+                pb = ttk.Progressbar(row, length=180, mode="determinate", value=ch["duty_pct"], style="Green.Horizontal.TProgressbar")
+                pb.pack(side=tk.LEFT, padx=10)
+                ttk.Label(row, text=f"PWM {ch['pwm']:3d} ({ch['duty_pct']:5.1f}%) | {ch['rpm']} RPM", style="Card.TLabel").pack(side=tk.LEFT)
 
         for dev in hw_sensors:
             card = ttk.Frame(self.hwmon_container, style="Card.TFrame", padding=10)

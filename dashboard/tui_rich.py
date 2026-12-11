@@ -17,7 +17,7 @@ from rich.table import Table
 from rich.text import Text
 from rich import box
 
-from monitor import HwmonMonitor, SmartMonitor, RaidMonitor, LvmMonitor
+from monitor import HwmonMonitor, SmartMonitor, RaidMonitor, LvmMonitor, ControllerMonitor, load_dashboard_interval
 
 console = Console()
 
@@ -77,8 +77,8 @@ def make_header(demo_mode: bool, current_view: str) -> Panel:
             title_text.append(" [ROOT ATIVO]", style="green")
 
     now = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    right_text = Text(f"Visão: [{current_view}] | [Tab/v] Mudar Visão | [d] Demo | [q] Sair | {now}", style="dim")
-
+    # right_text = Text(f"Visão: [{current_view}] | [Tab/v] Mudar Visão | [d] Demo | [q] Sair | {now}", style="dim")
+    right_text = Text(f"Visão: [{current_view}] | [Tab/v] Mudar Visão | [r] Atualizar | [d] Demo | [q] Sair | {now}", style="dim") 
     table = Table.grid(expand=True)
     table.add_column(justify="left", ratio=2)
     table.add_column(justify="right", ratio=1)
@@ -261,16 +261,45 @@ def make_lvm_panel(lvm_info: dict) -> Panel:
 
     return Panel(table, title="[bold yellow]📦 LVM (Logical Volume Manager - VGs & LVs)[/]", box=box.ROUNDED)
 
+def make_controller_panel(ctrl_status: dict) -> Panel:
+    table = Table(box=box.SIMPLE, expand=True)
+    table.add_column("Canal", style="bold cyan", width=10)
+    table.add_column("PWM (0-255)", justify="center", width=14)
+    table.add_column("Duty Cycle", justify="left", width=22)
+    table.add_column("Rotação (RPM)", justify="right", style="bold green", width=14)
+
+    if not ctrl_status.get("active"):
+        table.add_row("-", "-", Text("Daemon fancontrold offline", style="dim"), "-")
+    else:
+        for ch in ctrl_status["channels"]:
+            filled = int(round((ch["pwm"] / 255.0) * 12))
+            bar = Text("━" * filled + "─" * (12 - filled), style="cyan")
+            duty_txt = Text(f"{ch['duty_pct']:5.1f}% ") + bar
+            rpm_txt = Text(f"{ch['rpm']} RPM", style="bold green" if ch["rpm"] > 0 else "dim")
+            table.add_row(f"CH{ch['ch']}", str(ch["pwm"]), duty_txt, rpm_txt)
+
+    subtitle = ""
+    if ctrl_status.get("active") and ctrl_status.get("max_temp") is not None:
+        subtitle = f"[dim]Temp Alvo: {ctrl_status['max_temp']:.1f}°C | PWM Alvo: {ctrl_status['target_pwm']}/255[/]"
+
+    return Panel(table, title="[bold cyan]🎛️ Controlador ATmega328P (CH1–CH4)[/]", subtitle=subtitle, box=box.ROUNDED)
+
+
 def main():
     parser = argparse.ArgumentParser(description="FanControl TUI Dashboard (Hardware, SMART, RAID, LVM)")
-    parser.add_argument("--interval", "-i", type=float, default=1.5, help="Intervalo de atualização em segundos (padrão: 1.5)")
+    parser.add_argument("--config", "-c", type=str, default="/etc/fancontrol/fancontrol.conf", help="Arquivo de configuração INI")
+    parser.add_argument("--interval", "-i", type=float, default=None, help="Intervalo de atualização em segundos (padrão: 5.0 ou valor do .ini)")
     parser.add_argument("--demo", "-d", action="store_true", help="Modo demonstração/simulação para SMART")
     args = parser.parse_args()
+
+    if args.interval is None:
+        args.interval = load_dashboard_interval(args.config, default_sec=5.0)
 
     hw_mon = HwmonMonitor()
     smart_mon = SmartMonitor()
     raid_mon = RaidMonitor()
     lvm_mon = LvmMonitor()
+    ctrl_mon = ControllerMonitor()
     disks = smart_mon.list_disks()
 
     demo_mode = args.demo
@@ -288,6 +317,7 @@ def main():
             while True:
                 # 1. Fetch data
                 hw_sensors = hw_mon.get_sensors()
+                ctrl_data = ctrl_mon.get_status(demo_mode=demo_mode)
                 disks_data = [smart_mon.get_disk_smart(d, demo_mode=demo_mode) for d in disks]
                 raids_data = raid_mon.get_arrays()
                 lvm_data = lvm_mon.get_lvm_info()
@@ -308,8 +338,12 @@ def main():
                         Layout(name="bottom", ratio=1)
                     )
                     layout["body"]["top"].split_row(
-                        Layout(make_hwmon_panel(hw_sensors), ratio=1),
+                        Layout(name="sensors_col", ratio=1),
                         Layout(make_smart_panel(disks_data), ratio=2)
+                    )
+                    layout["body"]["top"]["sensors_col"].split_column(
+                        Layout(make_hwmon_panel(hw_sensors), ratio=1),
+                        Layout(make_controller_panel(ctrl_data), ratio=1)
                     )
                     layout["body"]["bottom"].split_row(
                         Layout(make_raid_panel(raids_data), ratio=1),
@@ -323,8 +357,12 @@ def main():
                     )
                 else: # SENSORES (Hwmon)
                     layout["body"].split_column(
-                        Layout(make_hwmon_panel(hw_sensors), ratio=1),
+                        Layout(name="sensors_top", ratio=1),
                         Layout(make_smart_panel(disks_data), ratio=1)
+                    )
+                    layout["body"]["sensors_top"].split_row(
+                        Layout(make_hwmon_panel(hw_sensors), ratio=1),
+                        Layout(make_controller_panel(ctrl_data), ratio=1)
                     )
 
                 live.update(layout, refresh=True)
@@ -338,6 +376,9 @@ def main():
                         demo_mode = not demo_mode
                     elif char.lower() in ('v', '\t', ' '):
                         view_idx = (view_idx + 1) % len(views)
+                    elif char.lower() == 'r':
+                        smart_mon.invalidate_cache()
+
 
     except KeyboardInterrupt:
         pass

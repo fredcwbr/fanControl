@@ -34,6 +34,34 @@ static void init_colors(void) {
     init_pair(PAIR_MAGENTA, COLOR_MAGENTA, -1);
 }
 
+static int load_dashboard_interval_ms(const char *config_path, int default_sec) {
+    FILE *fp = fopen(config_path, "r");
+    if (!fp) return default_sec * 1000;
+
+    int interval_sec = default_sec;
+    char line[256];
+    while (fgets(line, sizeof(line), fp)) {
+        char *p = line;
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p == '#' || *p == '\0' || *p == '\n') continue;
+
+        char *eq = strchr(p, '=');
+        if (!eq) continue;
+        *eq = '\0';
+
+        // Trim trailing whitespace on key
+        char *kend = eq - 1;
+        while (kend > p && (*kend == ' ' || *kend == '\t')) *kend-- = '\0';
+
+        if (strcmp(p, "dashboard_interval") == 0) {
+            int val = atoi(eq + 1);
+            if (val > 0) interval_sec = val;
+        }
+    }
+    fclose(fp);
+    return interval_sec * 1000;
+}
+
 static void draw_temp_bar(WINDOW *win, int y, int x, double temp, double max_temp, int bar_width) {
     if (temp <= 0) {
         mvwprintw(win, y, x, "  --.- C [          ]");
@@ -72,8 +100,24 @@ int main(int argc, char *argv[]) {
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
+    const char *config_path = "/etc/fancontrol/fancontrol.conf";
+    int cli_interval_sec = 0;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--demo") == 0) {
+            demo_mode = true;
+        } else if ((strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--config") == 0) && i + 1 < argc) {
+            config_path = argv[++i];
+        } else if ((strcmp(argv[i], "-i") == 0 || strcmp(argv[i], "--interval") == 0) && i + 1 < argc) {
+            cli_interval_sec = atoi(argv[++i]);
+        }
+    }
+
+    int refresh_ms = (cli_interval_sec > 0)
+        ? (cli_interval_sec * 1000)
+        : load_dashboard_interval_ms(config_path, 5);
+
     curs_set(0);
-    timeout(1000); // 1s refresh
+    timeout(refresh_ms); // Configurable refresh interval (default 5000ms)
 
     if (has_colors()) {
         init_colors();
@@ -147,6 +191,20 @@ int main(int argc, char *argv[]) {
                     mvprintw(row++, 4, "%-16s: %d (%.1f%%)", pwm->name, pwm->value, pwm->duty_pct);
                 }
             }
+            controller_status_t ctrl;
+            controller_read_status(&ctrl, demo_mode);
+            if (ctrl.active && row < max_y - 12) {
+                mvprintw(row++, 2, "[ATmega328P Controller] Alvo: %.1f C (PWM %d/255)",
+                         ctrl.max_temp, ctrl.target_pwm);
+                for (int c = 0; c < 4 && row < max_y - 11; c++) {
+                    double pct = (ctrl.ch_pwm[c] / 255.0) * 100.0;
+                    attron(COLOR_PAIR(PAIR_CYAN));
+                    mvprintw(row++, 4, "CH%-2d : PWM %3d (%5.1f%%) | %4d RPM",
+                             c + 1, ctrl.ch_pwm[c], pct, ctrl.ch_rpm[c]);
+                    attroff(COLOR_PAIR(PAIR_CYAN));
+                }
+            }
+
             row++;
         }
 
@@ -276,7 +334,10 @@ int main(int argc, char *argv[]) {
             view_mode = 1;
         } else if (ch == '3') {
             view_mode = 2;
+	} else if (ch == 'r' || ch == 'R') {
+            smart_invalidate_cache();
         }
+
     }
 
     endwin();
